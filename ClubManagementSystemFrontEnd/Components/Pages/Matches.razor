@@ -1,0 +1,145 @@
+﻿@page "/matches"
+@inject NavigationManager navigation
+
+<PageTitle>Matches</PageTitle>
+
+<div class="d-flex justify-content-between
+    align-items-center flex-wrap gap-3 mb-4">
+    <div>
+        <h1 class="fw-bold">Matches</h1>
+        <p class="text-secondary mb-0">
+            Manage fixtures and match results.
+        </p>
+    </div>
+
+    <button @onclick="AddMatch" class="btn btn-success">
+        + Add Match
+    </button>
+</div>
+
+<div class="row g-3">
+
+    <!-- Match 1 -->
+    <div class="col-12">
+        <div class="card bg-secondary text-white">
+            <div class="card-body">
+
+                <div class="d-flex justify-content-between
+                    align-items-center flex-wrap gap-3">
+                    <div>
+                        <span class="badge bg-success mb-2">
+                            Completed
+                        </span>
+                        <h5>Falcons FC vs Riverside FC</h5>
+                        <p class="text-light mb-0">
+                            10 October 2026 · Amman Stadium
+                        </p>
+                    </div>
+
+                    <h2 class="fw-bold">2 - 1</h2>
+                </div>
+
+                <hr />
+
+                <div class="d-flex justify-content-end gap-2">
+                    <button class="btn btn-outline-light btn-sm">
+                        View
+                    </button>
+                    <button class="btn btn-outline-warning btn-sm">
+                        Edit
+                    </button>
+                    <button class="btn btn-outline-danger btn-sm">
+                        Delete
+                    </button>
+                </div>
+
+            </div>
+        </div>
+    </div>
+
+    <!-- Match 2 -->
+    <div class="col-12">
+        <div class="card bg-secondary text-white">
+            <div class="card-body">
+
+                <div class="d-flex justify-content-between
+                    align-items-center flex-wrap gap-3">
+                    <div>
+                        <span class="badge bg-warning text-dark mb-2">
+                            Upcoming
+                        </span>
+                        <h5>City Athletic vs Northside FC</h5>
+                        <p class="text-light mb-0">
+                            15 October 2026 · City Stadium
+                        </p>
+                    </div>
+
+                    <h5 class="fw-bold">VS</h5>
+                </div>
+
+                <hr />
+
+                <div class="d-flex justify-content-end gap-2">
+                    <button class="btn btn-outline-light btn-sm">
+                        View
+                    </button>
+                    <button class="btn btn-outline-warning btn-sm">
+                        Edit
+                    </button>
+                    <button class="btn btn-outline-danger btn-sm">
+                        Delete
+                    </button>
+                </div>
+
+            </div>
+        </div>
+    </div>
+
+    <!-- Match 3 -->
+    <div class="col-12">
+        <div class="card bg-secondary text-white">
+            <div class="card-body">
+
+                <div class="d-flex justify-content-between
+                    align-items-center flex-wrap gap-3">
+                    <div>
+                        <span class="badge bg-success mb-2">
+                            Completed
+                        </span>
+                        <h5>Greenfield FC vs City Athletic</h5>
+                        <p class="text-light mb-0">
+                            5 October 2026 · Greenfield Ground
+                        </p>
+                    </div>
+
+                    <h2 class="fw-bold">3 - 2</h2>
+                </div>
+
+                <hr />
+
+                <div class="d-flex justify-content-end gap-2">
+                    <button class="btn btn-outline-light btn-sm">
+                        View
+                    </button>
+                    <button class="btn btn-outline-warning btn-sm">
+                        Edit
+                    </button>
+                    <button class="btn btn-outline-danger btn-sm">
+                        Delete
+                    </button>
+                </div>
+
+            </div>
+        </div>
+    </div>
+
+</div>
+
+@code {
+    void AddMatch()
+    {
+        navigation.NavigateTo("/matches/add");
+    }
+
+
+}

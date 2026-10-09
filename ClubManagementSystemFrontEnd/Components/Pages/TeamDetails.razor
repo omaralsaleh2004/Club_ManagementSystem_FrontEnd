@@ -1,0 +1,170 @@
+﻿@page "/teams/{id:int}/details"
+@using ClubManagementSystemFrontEnd.Dto
+@inject HttpClient http
+
+<PageTitle>Team Details</PageTitle>
+
+<div class="container-fluid px-0">
+    @if (isLoading)
+    {
+        <p>Loading....</p>
+    }
+    else if (errorMessage != null)
+    {
+        <p>@errorMessage</p>
+    }
+
+    else
+    {
+        <!-- Header -->
+        <div class="d-flex justify-content-between align-items-center flex-wrap gap-3 mb-4">
+            <div>
+                <h1 class="fw-bold mb-2">Team Details</h1>
+                <p class="text-secondary mb-0">
+                    View team information and its members.
+                </p>
+            </div>
+
+            <a href="/teams" class="btn btn-outline-light">
+                Back to Teams
+            </a>
+        </div>
+
+        <!-- Team Information -->
+        <div class="card bg-dark text-white border-secondary mb-4">
+            <div class="card-body p-4">
+
+                <div class="d-flex align-items-center gap-3 mb-4">
+                    <div class="bg-success bg-opacity-25 text-success
+                        rounded-3 p-3 fs-3 fw-bold">
+                        FC
+                    </div>
+
+                    <div>
+                        <h3 class="fw-bold mb-1">@teamDetails.TeamName</h3>
+                        <p class="text-secondary mb-0">Team #@teamDetails.Id</p>
+                    </div>
+                </div>
+
+                <hr class="border-secondary" />
+
+                <div class="row g-4">
+                    <div class="col-md-6">
+                        <p class="text-secondary mb-1">Team ID</p>
+                        <h6>@teamDetails.Id</h6>
+                    </div>
+
+                    <div class="col-md-6">
+                        <p class="text-secondary mb-1">Team Name</p>
+                        <h6>@teamDetails.TeamName</h6>
+                    </div>
+
+                    <div class="col-12">
+                        <p class="text-secondary mb-1">Description</p>
+                        <p class="mb-0">@teamDetails.Description</p>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+
+        <!-- Team Members -->
+        <div class="card bg-dark text-white border-secondary">
+
+            <div class="card-header bg-transparent border-secondary py-3">
+                <div class="d-flex justify-content-between align-items-center">
+                    <h5 class="fw-bold mb-0">Team Members</h5>
+
+                    <span class="badge bg-success">@teamDetails.Members.Count() Members</span>
+                </div>
+            </div>
+
+            <div class="card-body">
+
+                <div class="table-responsive">
+
+                    <table class="table table-dark table-hover align-middle mb-0">
+
+                        <thead>
+                            <tr class="text-secondary">
+                                <th class="py-3">MEMBER</th>
+                                <th>POSITION</th>
+                                <th>JERSEY NUMBER</th>
+                            </tr>
+                        </thead>
+
+                        <tbody>
+                            @foreach (var member in teamDetails.Members)
+                            {
+                                <tr>
+                                    <td class="py-3">
+                                        <div class="d-flex align-items-center gap-3">
+                                            <div class="bg-success bg-opacity-25
+                                                text-success rounded-circle p-2 fw-bold">
+                                                OM
+                                            </div>
+                                            <span>@member.Username</span>
+                                        </div>
+                                    </td>
+                                    @if (@member.PlayerPosition == null)
+                                    {
+                                        <td>Player havant assigned Position Yet!</td>
+                                    }
+                                    else
+                                    {
+                                        <td>@member.PlayerPosition</td>
+                                    }
+                                    @if (@member.JerseyNumber == null)
+                                    {
+                                        <td>Player havant assigned Number Yet!</td>
+                                    }
+                                    else
+                                    {
+                                        <td>@member.JerseyNumber</td>
+                                    }
+                                </tr>
+                            }
+                        </tbody>
+
+                    </table>
+
+                </div>
+
+            </div>
+        </div>
+    }
+</div>
+
+@code {
+    [Parameter]
+    public int id { get; set; }
+    private TeamDetailsDto? teamDetails;
+
+    private bool isLoading = true;
+
+    private string errorMessage;
+
+    protected override async Task OnParametersSetAsync()
+    {
+        try
+        {
+            teamDetails = await http.GetFromJsonAsync<TeamDetailsDto>($"https://localhost:44374/api/Teams/{id}/details");
+
+            if (teamDetails == null)
+            {
+                errorMessage = "Team not found.";
+            }
+        }
+
+        catch (HttpRequestException)
+        {
+            errorMessage = "Unable to load teams. Please try again.";
+        }
+
+        finally
+        {
+            isLoading = false;
+        }
+    }
+
+}
