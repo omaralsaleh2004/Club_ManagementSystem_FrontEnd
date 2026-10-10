@@ -1,0 +1,169 @@
+﻿@page "/matches/{id:int}/details"
+@using ClubManagementSystemFrontEnd.Dto
+@inject HttpClient http
+<div class="container py-5">
+
+    @if (isLoading)
+    {
+        <p>Loading....</p>
+    }
+    else if (errorMessage != null)
+    {
+        <p>@errorMessage</p>
+    }
+
+    else
+    {
+        <!-- Page Header -->
+        <div class="d-flex justify-content-between align-items-center mb-4">
+            <div>
+                <h2 class="text-white fw-bold mb-1">Match Details</h2>
+                <p class="text-secondary mb-0">
+                    View match information and results
+                </p>
+            </div>
+
+            <a href="/matches" class="btn btn-outline-light">
+                <i class="bi bi-arrow-left me-2"></i>Back
+            </a>
+        </div>
+
+        <!-- Match Card -->
+        <div class="card bg-dark text-white border-secondary shadow mb-4">
+            <div class="card-body p-4 p-md-5">
+
+                <!-- Date -->
+                <div class="d-flex justify-content-center align-items-center
+                    flex-wrap gap-3 mb-5 text-center">
+
+                    <span class="text-secondary">
+                        <i class="bi bi-calendar-event me-2"></i>
+                        @match.Date
+                    </span>
+
+                </div>
+
+                <!-- Teams and Score -->
+                <div class="row align-items-center text-center g-4">
+
+                    <div class="col-12 col-md-4">
+                        <div class="bg-secondary rounded-3 p-4">
+                            <i class="bi bi-shield-fill fs-1"></i>
+                            <h4 class="fw-bold mt-3 mb-1">@match.HomeTeamName</h4>
+                            <p class="text-light mb-0">Home Team</p>
+                        </div>
+                    </div>
+
+                    <div class="col-12 col-md-4">
+                        <p class="text-secondary text-uppercase small mb-2">
+                            Final Score
+                        </p>
+
+                        <div class="d-flex justify-content-center
+                            align-items-center gap-3">
+                            <h1 class="display-3 fw-bold mb-0">@match.HomeScore</h1>
+                            <span class="text-secondary fs-2">-</span>
+                            <h1 class="display-3 fw-bold mb-0">@match.AwayScore</h1>
+                        </div>
+
+                        <p class="text-success fw-semibold mt-2 mb-0">
+                            @(match.HomeScore > match.AwayScore ? $"{match.HomeTeamName} won":
+                            match.AwayScore > match.HomeScore ? $"{match.AwayTeamName} won":
+                            "Match Draw")
+                        </p>
+                    </div>
+
+                    <div class="col-12 col-md-4">
+                        <div class="bg-secondary rounded-3 p-4">
+                            <i class="bi bi-shield-fill fs-1"></i>
+                            <h4 class="fw-bold mt-3 mb-1">@match.AwayTeamName</h4>
+                            <p class="text-light mb-0">Away Team</p>
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+        </div>
+
+        <!-- Match Information -->
+        <div class="card bg-dark text-white border-secondary shadow mb-4">
+            <div class="card-body p-4">
+
+                <h5 class="fw-bold mb-4">
+                    <i class="bi bi-info-circle me-2"></i>
+                    General Information
+                </h5>
+
+                <div class="row g-4">
+
+                    <div class="col-12 col-md-6">
+                        <div class="border border-secondary rounded-3 p-3 h-100">
+                            <p class="text-secondary small mb-2">Match Location</p>
+                            <h6 class="mb-0">
+                                <i class="bi bi-geo-alt me-2"></i>
+                                @match.Location
+                            </h6>
+                        </div>
+                    </div>
+
+                    <div class="col-12 col-md-6">
+                        <div class="border border-secondary rounded-3 p-3 h-100">
+                            <p class="text-secondary small mb-2">Match Date</p>
+                            <h6 class="mb-0">
+                                <i class="bi bi-calendar3 me-2"></i>
+                                @match.Date
+                            </h6>
+                        </div>
+                    </div>
+
+                    <div class="col-12 col-md-6">
+                        <div class="border border-secondary rounded-3 p-3 h-100">
+                            <p class="text-secondary small mb-2">Home Team</p>
+                            <h6 class="mb-0">@match.HomeTeamName</h6>
+                        </div>
+                    </div>
+
+                    <div class="col-12 col-md-6">
+                        <div class="border border-secondary rounded-3 p-3 h-100">
+                            <p class="text-secondary small mb-2">Away Team</p>
+                            <h6 class="mb-0">@match.AwayTeamName</h6>
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+        </div>
+    }
+</div>
+
+@code {
+    [Parameter]
+    public int id { get; set; }
+
+    private MatchesDto? match;
+
+    private bool isLoading = true;
+
+    private string errorMessage;
+
+    protected override async Task OnParametersSetAsync()
+    {
+        try
+        {
+            match = await http.GetFromJsonAsync<MatchesDto>($"https://localhost:44374/api/Matches/{id}");
+
+            if (match == null)
+            {
+                errorMessage = "Unable to find this match";
+            }
+        }
+        catch (HttpRequestException)
+        {
+            errorMessage = "Unable to load match. Please try again.";
+        }
+        finally
+        {
+            isLoading = false;
+        }
+    }
+}
