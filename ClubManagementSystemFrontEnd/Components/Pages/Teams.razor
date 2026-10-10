@@ -47,7 +47,7 @@ else
 
                         <div>
                             <p class="text-secondary mb-1">Total Teams</p>
-                            <h3 class="fw-bold mb-0">3</h3>
+                            <h3 class="fw-bold mb-0">@stats.TeamsCount</h3>
                         </div>
                     </div>
                 </div>
@@ -62,7 +62,7 @@ else
 
                         <div>
                             <p class="text-secondary mb-1">Matches Played</p>
-                            <h3 class="fw-bold mb-0">24</h3>
+                            <h3 class="fw-bold mb-0">@stats.MatchesCount</h3>
                         </div>
                     </div>
                 </div>
@@ -153,6 +153,7 @@ else
 
     private List<TeamsDto> teams = new();
 
+    private DashboardStatsDto stats = new();
     private bool isLoading = true;
 
     private string errorMessage;
@@ -168,6 +169,8 @@ else
         try
         {
             await LoadTeams();
+
+            stats = await http.GetFromJsonAsync<DashboardStatsDto>("https://localhost:44374/api/Dashboard/stats") ?? new();
         }
 
         catch (HttpRequestException)

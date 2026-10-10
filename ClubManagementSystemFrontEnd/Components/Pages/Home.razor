@@ -1,4 +1,6 @@
 ﻿@page "/"
+@using ClubManagementSystemFrontEnd.Dto
+@inject HttpClient http
 
 <PageTitle>Dashboard</PageTitle>
 
@@ -6,35 +8,68 @@
 <p class="text-secondary">
     Welcome to your Club Management System.
 </p>
+@if (isLoading)
+{
+    <p>Loadings teams...</p>
+}
 
-<div class="row g-3 mt-3">
+else if (errorMessage != null)
+{
+    <p class="text-danger">@errorMessage</p>
+}
+else
+{
+    <div class="row g-3 mt-3">
 
-    <div class="col-md-4">
-        <div class="card bg-secondary text-light">
-            <div class="card-body">
-                <h5>Total Teams</h5>
-                <h2>8</h2>
+        <div class="col-md-4">
+            <div class="card bg-secondary text-light">
+                <div class="card-body">
+                    <h5>Total Teams</h5>
+                    <h2>@stats.TeamsCount</h2>
+                </div>
             </div>
         </div>
-    </div>
 
-    <div class="col-md-4">
-        <div class="card bg-secondary text-light">
-            <div class="card-body">
-                <h5>Total Players</h5>
-                <h2>124</h2>
+        <div class="col-md-4">
+            <div class="card bg-secondary text-light">
+                <div class="card-body">
+                    <h5>Total Players</h5>
+                    <h2>124</h2>
+                </div>
             </div>
         </div>
-    </div>
 
-    <div class="col-md-4">
-        <div class="card bg-secondary text-light">
-            <div class="card-body">
-                <h5>Total Matches</h5>
-                <h2>36</h2>
+        <div class="col-md-4">
+            <div class="card bg-secondary text-light">
+                <div class="card-body">
+                    <h5>Total Matches</h5>
+                    <h2>@stats.MatchesCount</h2>
+                </div>
             </div>
         </div>
+
     </div>
+}
+@code {
+    private DashboardStatsDto stats = new();
+    private bool isLoading = true;
+    private string errorMessage;
 
-</div>
+    protected override async Task OnInitializedAsync()
+    {
+        try
+        {
+            stats = await http.GetFromJsonAsync<DashboardStatsDto>("https://localhost:44374/api/Dashboard/stats") ?? new();
+        }
 
+        catch (HttpRequestException)
+        {
+            errorMessage = "Unable to load System stats. Please try again.";
+        }
+
+        finally
+        {
+            isLoading = false;
+        }
+    }
+}
