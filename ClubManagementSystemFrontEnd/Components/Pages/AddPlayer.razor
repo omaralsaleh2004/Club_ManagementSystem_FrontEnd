@@ -1,0 +1,316 @@
+﻿@page "/players/add-profile"
+@using ClubManagementSystemFrontEnd.Dto
+@inject HttpClient http
+@inject IJSRuntime JS
+@inject NavigationManager navigation
+
+<div class="container-fluid py-4">
+
+    <!-- Page Header -->
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <p class="text-success mb-2">
+                <i class="bi bi-people me-2"></i>
+                PLAYERS / PLAYER PROFILES
+            </p>
+
+            <h2 class="text-white fw-bold mb-2">
+                Create Player Profile
+            </h2>
+
+            <p class="text-secondary mb-0">
+                Add player information to your club roster.
+            </p>
+        </div>
+
+        <a href="/players" class="btn btn-outline-secondary">
+            <i class="bi bi-arrow-left me-2"></i>
+            Back to Players
+        </a>
+    </div>
+
+    @if (isLoading)
+    {
+        <p class="text-secondary">Loading players...</p>
+    }
+    else if (errorMessage != null)
+    {
+        <p class="text-danger">@errorMessage</p>
+    }
+    else if (usersDto.Count == 0)
+    {
+        <div class="alert alert-warning">
+            No users are available to create a player profile.
+        </div>
+    }
+    else
+    {
+        <div class="row g-4">
+
+            <!-- Main Form -->
+            <div class="col-lg-8">
+                <div class="card bg-dark border-secondary rounded-4">
+                    <div class="card-body p-4 p-lg-5">
+
+                        <div class="d-flex align-items-center mb-4">
+                            <div class="rounded-3 bg-success bg-opacity-10
+                                text-success p-3 me-3">
+                                <i class="bi bi-person-badge fs-3"></i>
+                            </div>
+
+                            <div>
+                                <h5 class="text-white mb-1">
+                                    Player Information
+                                </h5>
+
+                                <p class="text-secondary small mb-0">
+                                    Enter the details below.
+                                </p>
+                            </div>
+                        </div>
+
+                        <hr class="border-secondary mb-4" />
+
+                        <EditForm Model="@profile" OnValidSubmit="@CreateProfile">
+                            <DataAnnotationsValidator />
+
+                            <div class="text-danger mb-3">
+                                <ValidationSummary />
+                            </div>
+
+                            <!-- Select Player -->
+                            <div class="mb-4">
+                                <label class="form-label text-white">
+                                    Select Player
+                                </label>
+
+                                <InputSelect @bind-Value="profile.UserId"
+                                             class="form-select bg-dark text-white
+                                    border-secondary py-3">
+                                    <option value="0">Choose a player</option>
+                                    @foreach (var user in usersDto)
+                                    {
+                                        <option value="@user.Id">@user.UserName</option>
+                                    }
+                                </InputSelect>
+
+                                <ValidationMessage For="@(() => profile.UserId)"
+                                                   class="text-danger small" />
+
+                                <div class="form-text text-secondary">
+                                    Select the registered user who will own this profile.
+                                </div>
+                            </div>
+
+                            <div class="row g-4">
+
+                                <!-- Player Position -->
+                                <div class="col-md-6">
+                                    <label class="form-label text-white">
+                                        Player Position
+                                    </label>
+
+                                    <InputSelect @bind-Value="profile.PlayerPosition"
+                                                 class="form-select bg-dark text-white
+                                        border-secondary py-3">
+                                        <option value="">Select position</option>
+                                        <option value="Goalkeeper">Goalkeeper</option>
+                                        <option value="Defender">Defender</option>
+                                        <option value="Midfielder">Midfielder</option>
+                                        <option value="Forward">Forward</option>
+                                    </InputSelect>
+
+                                    <ValidationMessage For="@(() => profile.PlayerPosition)"
+                                                       class="text-danger small" />
+                                </div>
+
+                                <!-- Jersey Number -->
+                                <div class="col-md-6">
+                                    <label class="form-label text-white">
+                                        Jersey Number
+                                    </label>
+
+                                    <InputNumber @bind-Value="profile.JerseyNumber"
+                                                 class="form-control bg-dark text-white
+                                    border-secondary py-3"
+                                                 min="1"
+                                                 max="99" />
+
+                                    <ValidationMessage For="@(() => profile.JerseyNumber)"
+                                                       class="text-danger small" />
+                                </div>
+
+                                <!-- Date Of Birth -->
+                                <div class="col-12">
+                                    <label class="form-label text-white">
+                                        Date of Birth
+                                    </label>
+
+                                    <InputDate @bind-Value="profile.DateOfBirth"
+                                               class="form-control bg-dark text-white
+                                    border-secondary py-3"
+                                               max="@DateTime.Today.ToString("yyyy-MM-dd")" />
+
+                                    <ValidationMessage For="@(() => profile.DateOfBirth)"
+                                                       class="text-danger small" />
+                                </div>
+
+                            </div>
+
+                            <hr class="border-secondary my-4" />
+
+                            <!-- Actions -->
+                            <div class="d-flex justify-content-end gap-3">
+                                <a href="/players"
+                                   class="btn btn-outline-secondary px-4 py-2">
+                                    Cancel
+                                </a>
+
+                                <button type="submit"
+                                        class="btn btn-success px-4 py-2">
+                                    <i class="bi bi-plus-circle me-2"></i>
+                                    Create Profile
+                                </button>
+                            </div>
+
+                        </EditForm>
+
+                    </div>
+                </div>
+            </div>
+
+            <!-- Right Information Panel -->
+            <div class="col-lg-4">
+                <div class="card bg-dark border-secondary rounded-4 mb-4">
+                    <div class="card-body p-4">
+
+                        <div class="text-success mb-3">
+                            <i class="bi bi-info-circle fs-3"></i>
+                        </div>
+
+                        <h5 class="text-white mb-3">
+                            Before You Create
+                        </h5>
+
+                        <p class="text-secondary small">
+                            A player profile stores the player's football
+                            information and connects it to an existing user.
+                        </p>
+
+                        <hr class="border-secondary" />
+
+                        <div class="d-flex align-items-start mb-3">
+                            <i class="bi bi-person-check text-success me-3 fs-5"></i>
+                            <div>
+                                <p class="text-white mb-1">Player account</p>
+                                <p class="text-secondary small mb-0">
+                                    Choose a registered user.
+                                </p>
+                            </div>
+                        </div>
+
+                        <div class="d-flex align-items-start mb-3">
+                            <i class="bi bi-shield-check text-success me-3 fs-5"></i>
+                            <div>
+                                <p class="text-white mb-1">Player position</p>
+                                <p class="text-secondary small mb-0">
+                                    Specify the player's position on the field.
+                                </p>
+                            </div>
+                        </div>
+
+                        <div class="d-flex align-items-start">
+                            <i class="bi bi-123 text-success me-3 fs-5"></i>
+                            <div>
+                                <p class="text-white mb-1">Jersey number</p>
+                                <p class="text-secondary small mb-0">
+                                    Assign a squad number.
+                                </p>
+                            </div>
+                        </div>
+
+                    </div>
+                </div>
+
+                <!-- Tips Card -->
+                <div class="card bg-success bg-opacity-10 border-success rounded-4">
+                    <div class="card-body p-4">
+                        <h6 class="text-success mb-2">
+                            <i class="bi bi-lightbulb me-2"></i>
+                            Quick Tip
+                        </h6>
+
+                        <p class="text-secondary small mb-0">
+                            Each user should have only one player profile.
+                            Only users without an existing profile should
+                            appear in the player dropdown.
+                        </p>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+    }
+</div>
+
+@code {
+    private CreateProfileDto profile = new();
+    private List<UserDto> usersDto = new();
+    private string errorMessage;
+    private bool isLoading = true;
+    private async Task CreateProfile()
+    {
+        try
+        {
+            var response = await http.PostAsJsonAsync(
+                $"https://localhost:44374/api/PlayerProfiles/{profile.UserId}",
+                profile
+            );
+
+            if (response.IsSuccessStatusCode)
+            {
+                await JS.InvokeVoidAsync(
+                    "alert",
+                    "Player profile created successfully!"
+                );
+
+                navigation.NavigateTo("/players");
+            }
+            else
+            {
+                var error = await response.Content.ReadAsStringAsync();
+
+                await JS.InvokeVoidAsync(
+                    "alert",
+                    $"Failed to create player profile: {error}"
+                );
+            }
+        }
+        catch
+        {
+            await JS.InvokeVoidAsync(
+                "alert",
+                "Unable to connect to the server."
+            );
+        }
+    }
+
+
+    protected override async Task OnInitializedAsync()
+    {
+        try
+        {
+            usersDto = await http.GetFromJsonAsync<List<UserDto>>(
+                "https://localhost:44374/api/PlayerProfiles/users-without-profile"
+            ) ?? new();
+        }
+        catch
+        {
+            errorMessage = "Failed to load players. Please try again.";
+        }
+        finally
+        {
+            isLoading = false;
+        }
+    }
+}

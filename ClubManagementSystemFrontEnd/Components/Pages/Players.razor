@@ -1,92 +1,117 @@
-﻿
-@page "/players"
+﻿@page "/players"
+@using ClubManagementSystemFrontEnd.Dto
+@inject HttpClient http
+@inject NavigationManager navigation
 
 <PageTitle>Players</PageTitle>
 
-<div class="d-flex justify-content-between
-    align-items-center flex-wrap gap-3 mb-4">
-    <div>
-        <h1 class="fw-bold">Players</h1>
-        <p class="text-secondary mb-0">
-            View registered players and their profiles.
-        </p>
-    </div>
 
-    <button class="btn btn-success">
-        + Add Player
-    </button>
-</div>
+@if (isLoading)
+{
+    <p>Loading...</p>
+}
+else if (errorMessage != null)
+{
+    <p class="text-danger">@errorMessage</p>
+}
 
-<div class="card bg-secondary text-white">
-    <div class="card-body">
-
-        <input class="form-control mb-3"
-               placeholder="Search players..." />
-
-        <div class="table-responsive">
-            <table class="table table-dark table-hover align-middle">
-                <thead>
-                    <tr>
-                        <th>Username</th>
-                        <th>Team</th>
-                        <th>Position</th>
-                        <th>Jersey</th>
-                        <th>Actions</th>
-                    </tr>
-                </thead>
-
-                <tbody>
-                    <tr>
-                        <td>PlayerOne</td>
-                        <td>Falcons FC</td>
-                        <td>Forward</td>
-                        <td>10</td>
-                        <td>
-                            <button class="btn btn-outline-light btn-sm">
-                                View
-                            </button>
-                        </td>
-                    </tr>
-
-                    <tr>
-                        <td>PlayerTwo</td>
-                        <td>Riverside FC</td>
-                        <td>Defender</td>
-                        <td>4</td>
-                        <td>
-                            <button class="btn btn-outline-light btn-sm">
-                                View
-                            </button>
-                        </td>
-                    </tr>
-
-                    <tr>
-                        <td>PlayerThree</td>
-                        <td>City Athletic</td>
-                        <td>Goalkeeper</td>
-                        <td>1</td>
-                        <td>
-                            <button class="btn btn-outline-light btn-sm">
-                                View
-                            </button>
-                        </td>
-                    </tr>
-
-                    <tr>
-                        <td>PlayerFour</td>
-                        <td>Greenfield FC</td>
-                        <td>Midfielder</td>
-                        <td>8</td>
-                        <td>
-                            <button class="btn btn-outline-light btn-sm">
-                                View
-                            </button>
-                        </td>
-                    </tr>
-                </tbody>
-            </table>
+else
+{
+    <div class="d-flex justify-content-between
+        align-items-center flex-wrap gap-3 mb-4">
+        <div>
+            <h1 class="fw-bold">Players</h1>
+            <p class="text-secondary mb-0">
+                View registered players and their profiles.
+            </p>
         </div>
 
+        <button @onclick="() => AddPlayerPage()" class="btn btn-success">
+            + Add Player
+        </button>
     </div>
-</div>
 
+    <div class="card bg-secondary text-white">
+        <div class="card-body">
+
+            <input class="form-control mb-3"
+                   placeholder="Search players..." />
+
+            <div class="table-responsive">
+                <table class="table table-dark table-hover align-middle">
+                    <thead>
+                        <tr>
+                            <th>Username</th>
+                            <th>Team</th>
+                            <th>Position</th>
+                            <th>Jersey</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+                        @foreach (var profile in profiles)
+                        {
+                            <tr>
+                                <td>@profile.UserName</td>
+                                @if (@profile.TeamName == null)
+                                {
+                                    <td>No Team!</td>
+                                }
+                                else
+                                {
+                                    <td>@profile.TeamName</td>
+                                }
+                                <td>@profile.PlayerPosition</td>
+                                <td>@profile.JerseyNumber</td>
+                                <td>
+                                    <button @onclick="() => ViewProfile(profile.UserId)" class="btn btn-outline-light btn-sm">
+                                        View
+                                    </button>
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+
+        </div>
+    </div>
+}
+
+@code {
+    private List<PlayerProfilesDto> profiles = new();
+    private bool isLoading = true;
+    private string errorMessage;
+
+    private async Task LoadPlayers()
+    {
+        profiles = await http.GetFromJsonAsync<List<PlayerProfilesDto>>("https://localhost:44374/api/PlayerProfiles") ?? new();
+    }
+
+    private void ViewProfile(int id)
+    {
+        navigation.NavigateTo($"/player-profiles/{id}");
+    }
+
+    private void AddPlayerPage()
+    {
+        navigation.NavigateTo("/players/add-profile");
+    }
+    protected override async Task OnInitializedAsync()
+    {
+        try
+        {
+            await LoadPlayers();
+        }
+        catch (HttpRequestException)
+        {
+            errorMessage = "Unable to load players. Please try again.";
+        }
+
+        finally
+        {
+            isLoading = false;
+        }
+    }
+}

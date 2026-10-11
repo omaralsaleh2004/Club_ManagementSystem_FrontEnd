@@ -1,0 +1,215 @@
+﻿@page "/player-profiles/{id:int}"
+@using ClubManagementSystemFrontEnd.Dto
+@inject HttpClient http
+
+<div class="container py-5 text-light">
+
+    <div class="mb-4">
+        <a href="/players" class="btn btn-outline-secondary mb-3">
+            <i class="bi bi-arrow-left me-2"></i>
+            Back to Players
+        </a>
+
+        <h2 class="fw-bold mb-1">Player Profile</h2>
+        <p class="text-secondary">Player information and team details.</p>
+    </div>
+
+    @if (isLoading)
+    {
+        <div class="text-center py-5">
+            <div class="spinner-border text-info" role="status"></div>
+            <p class="text-secondary mt-3">Loading player profile...</p>
+        </div>
+    }
+    else if (errorMessage != null)
+    {
+        <div class="alert alert-danger bg-dark border-danger text-danger">
+            <i class="bi bi-exclamation-circle me-2"></i>
+            @errorMessage
+        </div>
+    }
+    else if (player != null)
+    {
+        <div class="card bg-dark text-light border-secondary shadow rounded-4 overflow-hidden">
+
+            <!-- Player Header -->
+            <div class="card-header bg-black text-light border-secondary p-4 p-md-5">
+                <div class="row align-items-center g-4">
+
+                    <div class="col-auto">
+                        <div class="bg-secondary bg-opacity-25 border border-secondary rounded-4
+                            d-flex align-items-center justify-content-center"
+                             style="width: 85px; height: 85px;">
+                            <i class="bi bi-person-fill fs-1 text-info"></i>
+                        </div>
+                    </div>
+
+                    <div class="col">
+                        <p class="text-secondary text-uppercase small fw-bold mb-2">
+                            Player Profile
+                        </p>
+
+                        <h2 class="fw-bold mb-3 text-break">
+                            @player.UserName
+                        </h2>
+
+                        <span class="badge bg-info text-dark me-2 mb-1 p-2">
+                            <i class="bi bi-person-badge me-1"></i>
+                            @player.PlayerPosition
+                        </span>
+
+                        <span class="badge bg-secondary text-light mb-1 p-2">
+                            <i class="bi bi-shield me-1"></i>
+                            @(string.IsNullOrWhiteSpace(player.TeamName)
+                                ? "No team assigned"
+                                : player.TeamName)
+                        </span>
+                    </div>
+
+                    <div class="col-12 col-md-auto">
+                        <div class="bg-secondary bg-opacity-10 border border-secondary
+                            rounded-4 p-3 text-center">
+                            <div class="text-secondary small fw-bold mb-1">
+                                JERSEY NUMBER
+                            </div>
+                            <div class="display-5 fw-bold text-info">
+                                #@player.JerseyNumber
+                            </div>
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+
+            <!-- Player Details -->
+            <div class="card-body p-4 p-md-5">
+
+                <div class="d-flex align-items-center mb-4">
+                    <div class="bg-secondary bg-opacity-25 border border-secondary
+                        rounded-3 p-3 me-3">
+                        <i class="bi bi-person-lines-fill fs-4 text-info"></i>
+                    </div>
+
+                    <div>
+                        <h5 class="fw-bold mb-1">Personal Information</h5>
+                        <p class="text-secondary small mb-0">
+                            Player details registered in the system
+                        </p>
+                    </div>
+                </div>
+
+                <div class="row g-3">
+
+                    <div class="col-md-6">
+                        <div class="bg-secondary bg-opacity-10 border border-secondary
+                            rounded-3 p-3 h-100">
+                            <div class="text-secondary small mb-2">
+                                <i class="bi bi-person me-2"></i>Username
+                            </div>
+                            <h6 class="fw-bold mb-0 text-light text-break">
+                                @player.UserName
+                            </h6>
+                        </div>
+                    </div>
+
+                    <div class="col-md-6">
+                        <div class="bg-secondary bg-opacity-10 border border-secondary
+                            rounded-3 p-3 h-100">
+                            <div class="text-secondary small mb-2">
+                                <i class="bi bi-shield me-2"></i>Team
+                            </div>
+                            <h6 class="fw-bold mb-0 text-light text-break">
+                                @(string.IsNullOrWhiteSpace(player.TeamName)
+                                    ? "No team assigned"
+                                    : player.TeamName)
+                            </h6>
+                        </div>
+                    </div>
+
+                    <div class="col-md-6">
+                        <div class="bg-secondary bg-opacity-10 border border-secondary
+                            rounded-3 p-3 h-100">
+                            <div class="text-secondary small mb-2">
+                                <i class="bi bi-dribbble me-2"></i>Jersey Number
+                            </div>
+                            <h6 class="fw-bold mb-0 text-info">
+                                #@player.JerseyNumber
+                            </h6>
+                        </div>
+                    </div>
+
+                    <div class="col-md-6">
+                        <div class="bg-secondary bg-opacity-10 border border-secondary
+                            rounded-3 p-3 h-100">
+                            <div class="text-secondary small mb-2">
+                                <i class="bi bi-calendar-event me-2"></i>Date of Birth
+                            </div>
+                            <h6 class="fw-bold mb-0 text-light">
+                                @player.DateOfBirth.ToString("dd MMMM yyyy")
+                            </h6>
+                        </div>
+                    </div>
+
+                    <div class="col-md-6">
+                        <div class="bg-secondary bg-opacity-10 border border-secondary
+                            rounded-3 p-3 h-100">
+                            <div class="text-secondary small mb-2">
+                                <i class="bi bi-person-badge me-2"></i>Player Position
+                            </div>
+                            <h6 class="fw-bold mb-0 text-light">
+                                @player.PlayerPosition
+                            </h6>
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+
+            <div class="card-footer bg-black border-secondary p-3 px-md-4">
+                <span class="text-secondary small">
+                    <i class="bi bi-info-circle me-2"></i>
+                    Player information from the Club Management System
+                </span>
+            </div>
+
+        </div>
+    }
+</div>
+
+@code {
+    [Parameter]
+    public int id { get; set; }
+
+    private PlayerProfilesDto? player;
+    private bool isLoading = true;
+    private string? errorMessage;
+
+    protected override async Task OnParametersSetAsync()
+    {
+        isLoading = true;
+        errorMessage = null;
+
+        try
+        {
+            player = await http.GetFromJsonAsync<PlayerProfilesDto>(
+                $"https://localhost:44374/api/PlayerProfiles/{id}");
+
+            if (player == null)
+            {
+                errorMessage = "Player profile not found.";
+            }
+        }
+        catch (HttpRequestException)
+        {
+            errorMessage = "Unable to load the player profile.";
+        }
+        catch (System.Text.Json.JsonException)
+        {
+            errorMessage = "The server returned invalid player profile data.";
+        }
+        finally
+        {
+            isLoading = false;
+        }
+    }
+}
