@@ -1,34 +1,218 @@
-﻿
-@inherits LayoutComponentBase
+﻿@inherits LayoutComponentBase
 
 <div class="d-flex min-vh-100 bg-dark text-light">
 
-    <aside class="bg-black p-4" style="width: 240px;">
-        <h4 class="text-success mb-4">⚽ Club Manager</h4>
+    <!-- Sidebar -->
+    @if (sidebarOpen)
+    {
+        <aside class="bg-black border-end border-secondary d-flex flex-column flex-shrink-0"
+               style="width: 240px;">
 
-        <nav class="nav flex-column gap-2">
-            <NavLink href="/" 
-                     class="nav-link text-light">
-                Dashboard
-            </NavLink>
+            <!-- Brand -->
+            <div class="p-4 border-bottom border-secondary">
+                <NavLink href="/"
+                         class="text-decoration-none"
+                         Match="NavLinkMatch.All">
 
-            <NavLink href="/teams" class="nav-link text-light">
-                Teams
-            </NavLink>
+                    <h4 class="text-success fw-bold mb-1">
+                        <i class="bi bi-trophy me-2"></i>
+                        Club Manager
+                    </h4>
 
-            <NavLink href="/matches" class="nav-link text-light">
-                Matches
-            </NavLink>
+                    <small class="text-secondary">
+                        Management System
+                    </small>
 
-            <NavLink href="/players" class="nav-link text-light">
-                Players
-            </NavLink>
-        </nav>
-    </aside>
+                </NavLink>
+            </div>
 
-    <main class="flex-grow-1 p-4">
-        @Body
-    </main>
+            <!-- Navigation -->
+            <div class="p-3 flex-grow-1">
+
+                <small class="text-secondary px-3 d-block mb-3">
+                    MAIN MENU
+                </small>
+
+                <nav class="nav flex-column gap-2">
+
+                    <NavLink href="/"
+                             Match="NavLinkMatch.All"
+                             class="nav-link text-light rounded-3 p-3"
+                             ActiveClass="bg-success text-white">
+
+                        <i class="bi bi-house me-2"></i>
+                        Dashboard
+
+                    </NavLink>
+
+                    <NavLink href="/teams"
+                             class="nav-link text-light rounded-3 p-3"
+                             ActiveClass="bg-success text-white">
+
+                        <i class="bi bi-people me-2"></i>
+                        Teams
+
+                    </NavLink>
+
+                    <NavLink href="/matches"
+                             class="nav-link text-light rounded-3 p-3"
+                             ActiveClass="bg-success text-white">
+
+                        <i class="bi bi-calendar-event me-2"></i>
+                        Matches
+
+                    </NavLink>
+
+                    <NavLink href="/players"
+                             class="nav-link text-light rounded-3 p-3"
+                             ActiveClass="bg-success text-white">
+
+                        <i class="bi bi-person me-2"></i>
+                        Players
+
+                    </NavLink>
+
+                </nav>
+
+                <hr class="border-secondary my-4" />
+
+                <!-- Quick Actions -->
+                <small class="text-secondary px-3 d-block mb-3">
+                    QUICK ACTIONS
+                </small>
+
+                <nav class="nav flex-column gap-2">
+
+                    <NavLink href="/matches/create"
+                             class="nav-link text-light rounded-3 p-3"
+                             ActiveClass="bg-success text-white">
+
+                        <i class="bi bi-plus-circle me-2"></i>
+                        Create Match
+
+                    </NavLink>
+
+                    <NavLink href="/teams/create"
+                             class="nav-link text-light rounded-3 p-3"
+                             ActiveClass="bg-success text-white">
+
+                        <i class="bi bi-plus-square me-2"></i>
+                        Create Team
+
+                    </NavLink>
+
+                </nav>
+
+            </div>
+
+            <!-- Sidebar Footer -->
+            <div class="p-3 border-top border-secondary">
+
+                <div class="d-flex align-items-center gap-3">
+
+                    <i class="bi bi-person-circle text-success fs-3"></i>
+
+                    <div>
+                        <div class="text-white fw-semibold">
+                            Club Manager
+                        </div>
+
+                        <small class="text-secondary">
+                            Administration
+                        </small>
+                    </div>
+
+                </div>
+
+            </div>
+
+        </aside>
+    }
+
+    <!-- Main Content -->
+    <div class="flex-grow-1 d-flex flex-column"
+         style="min-width: 0;">
+
+        <!-- Top Bar -->
+        <header class="bg-black border-bottom border-secondary p-3 p-md-4">
+
+            <div class="d-flex justify-content-between align-items-center gap-3">
+
+                <!-- Left Side: Toggle Button and Title -->
+                <div class="d-flex align-items-center gap-3">
+
+                    <button type="button"
+                            class="btn btn-outline-success d-flex align-items-center justify-content-center flex-shrink-0"
+                            @onclick="ToggleSidebar"
+                            title="Toggle sidebar"
+                            aria-label="Toggle sidebar">
+
+                        <i class="bi bi-list fs-5"></i>
+
+                    </button>
+
+                    <div>
+                        <h5 class="text-white fw-bold mb-1">
+                            Football Club Dashboard
+                        </h5>
+
+                        <small class="text-secondary">
+                            Manage your club in one place
+                        </small>
+                    </div>
+
+                </div>
+
+                <!-- Right Side: Dashboard Button -->
+                <NavLink href="/"
+                         Match="NavLinkMatch.All"
+                         class="btn btn-success d-inline-flex align-items-center justify-content-center gap-2 flex-shrink-0">
+
+                    <i class="bi bi-house"></i>
+
+                    <span class="d-none d-md-inline">
+                        Dashboard
+                    </span>
+
+                </NavLink>
+
+            </div>
+
+        </header>
+
+        <!-- Page Content -->
+        <main class="flex-grow-1 p-3 p-md-4">
+
+            @Body
+
+        </main>
+
+        <!-- Main Footer -->
+        <footer class="border-top border-secondary p-3">
+
+            <div class="d-flex flex-wrap justify-content-between align-items-center gap-2">
+
+                <small class="text-secondary">
+                    © @DateTime.Now.Year Club Manager
+                </small>
+
+                <small class="text-secondary">
+                    Football Club Management System
+                </small>
+
+            </div>
+
+        </footer>
+
+    </div>
 
 </div>
 
+@code {
+    private bool sidebarOpen = true;
+
+    private void ToggleSidebar()
+    {
+        sidebarOpen = !sidebarOpen;
+    }
+}

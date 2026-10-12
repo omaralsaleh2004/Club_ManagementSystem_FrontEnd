@@ -54,25 +54,25 @@
                 <!-- Match Date -->
                 <div class="text-center mb-5">
 
-    <span class="badge bg-opacity-25 px-3 py-2 mb-3
-        @(match.HomeScore.HasValue && match.AwayScore.HasValue
-            ? "bg-success text-success"
-            :DateTime.Now < match.Date
-             ? "bg-warning text-warning"
-            : DateTime.Now < match.Date.AddMinutes(90)
-                ? "bg-danger text-danger"
-                : "bg-secondary text-secondary")">
+                     <span class="badge bg-opacity-25 px-3 py-2 mb-3
+                       @(match.HomeScore.HasValue && match.AwayScore.HasValue
+                          ? "bg-success text-success"
+                          :DateTime.Now < match.Date
+                          ? "bg-warning text-warning"
+                           : DateTime.Now < match.Date.AddMinutes(90)
+                            ? "bg-danger text-danger"
+                             : "bg-secondary text-secondary")">
 
-    <i class="bi bi-calendar-event me-2"></i>
+                        <i class="bi bi-calendar-event me-2"></i>
 
-    @(match.HomeScore.HasValue && match.AwayScore.HasValue
-        ? "Match Result"
-        : DateTime.Now < match.Date
-            ? "Upcoming Match"
-            : DateTime.Now < match.Date.AddMinutes(90)
-                ? "Live Match"
-                : "Finished")
-        </span>
+                     @(match.HomeScore.HasValue && match.AwayScore.HasValue
+                     ? "Match Result"
+                    : DateTime.Now < match.Date
+                     ? "Upcoming Match"
+                        : DateTime.Now < match.Date.AddMinutes(90)
+                         ? "Live Match"
+                        : "Finished")
+                        </span>
 
 
                     <p class="text-secondary mb-0">

@@ -3,66 +3,121 @@
 @inject HttpClient http
 @inject NavigationManager navigation
 @inject IJSRuntime JS
-<PageTitle>Teams</PageTitle>
 
-@if (isLoading)
-{
-    <p>Loadings teams...</p>
-}
+<PageTitle>Teams | Club Management</PageTitle>
 
-else if (errorMessage != null)
-{
-    <p class="text-danger">@errorMessage</p>
-}
+<div class="container-fluid px-0 text-white">
 
-else
-{
-    <div class="container-fluid px-0">
+    @if (isLoading)
+    {
+        <div class="card bg-dark border-secondary rounded-4">
+            <div class="card-body text-center py-5">
+                <div class="spinner-border text-success mb-3"
+                     role="status">
+                    <span class="visually-hidden">Loading...</span>
+                </div>
 
+                <h6 class="text-white">Loading teams...</h6>
+                <p class="text-white-50 mb-0">
+                    Please wait while we retrieve your teams.
+                </p>
+            </div>
+        </div>
+    }
+    else if (errorMessage != null)
+    {
+        <div class="alert alert-danger">
+            <i class="bi bi-exclamation-circle me-2"></i>
+            @errorMessage
+
+            <button class="btn btn-outline-danger btn-sm ms-3"
+                    @onclick="LoadPage">
+                Retry
+            </button>
+        </div>
+    }
+    else
+    {
         <!-- Page Header -->
-        <div class="d-flex justify-content-between align-items-center flex-wrap gap-3 mb-4">
+        <div class="d-flex justify-content-between align-items-center
+            flex-wrap gap-3 mb-4">
 
             <div>
-                <h1 class="fw-bold mb-2">Teams</h1>
-                <p class="text-secondary mb-0">
+                <div class="text-success small fw-semibold mb-2">
+                    CLUB MANAGEMENT / TEAMS
+                </div>
+
+                <h2 class="fw-bold text-white mb-2">
+                    Team Directory
+                </h2>
+
+                <p class="text-white-50 mb-0">
                     Manage your football teams and team information.
                 </p>
             </div>
 
-            <button @onclick="AddTeam" class="btn btn-success px-4 py-2">
-                <span class="fw-bold">+</span> Add Team
+            <button type="button"
+                    class="btn btn-success px-4 py-2 fw-semibold"
+                    @onclick="AddTeam">
+                <i class="bi bi-plus-lg me-2"></i>
+                Create Team
             </button>
-
         </div>
 
-        <!-- Team Summary -->
+        <!-- Statistics -->
         <div class="row g-3 mb-4">
 
-            <div class="col-md-6">
-                <div class="card bg-dark text-white border-secondary h-100">
-                    <div class="card-body d-flex align-items-center gap-3">
-                        <div class="bg-success bg-opacity-25 rounded-3 p-3">
-                            <span class="text-success fs-3">⚽</span>
-                        </div>
+            <div class="col-12 col-md-6">
+                <div class="card bg-dark border-secondary rounded-4 h-100">
+                    <div class="card-body p-4">
+                        <div class="d-flex justify-content-between
+                            align-items-center">
 
-                        <div>
-                            <p class="text-secondary mb-1">Total Teams</p>
-                            <h3 class="fw-bold mb-0">@stats.TeamsCount</h3>
+                            <div>
+                                <p class="text-white-50 small fw-semibold mb-2">
+                                    TOTAL TEAMS
+                                </p>
+
+                                <h2 class="text-white fw-bold mb-2">
+                                    @stats.TeamsCount
+                                </h2>
+
+                                <small class="text-white-50">
+                                    Registered football teams
+                                </small>
+                            </div>
+
+                            <div class="rounded-3 p-3 bg-success bg-opacity-10">
+                                <i class="bi bi-shield-fill text-success fs-3"></i>
+                            </div>
                         </div>
                     </div>
                 </div>
             </div>
 
-            <div class="col-md-6">
-                <div class="card bg-dark text-white border-secondary h-100">
-                    <div class="card-body d-flex align-items-center gap-3">
-                        <div class="bg-warning bg-opacity-25 rounded-3 p-3">
-                            <span class="text-warning fs-3">🏆</span>
-                        </div>
+            <div class="col-12 col-md-6">
+                <div class="card bg-dark border-secondary rounded-4 h-100">
+                    <div class="card-body p-4">
+                        <div class="d-flex justify-content-between
+                            align-items-center">
 
-                        <div>
-                            <p class="text-secondary mb-1">Matches Played</p>
-                            <h3 class="fw-bold mb-0">@stats.MatchesCount</h3>
+                            <div>
+                                <p class="text-white-50 small fw-semibold mb-2">
+                                    TOTAL MATCHES
+                                </p>
+
+                                <h2 class="text-white fw-bold mb-2">
+                                    @stats.MatchesCount
+                                </h2>
+
+                                <small class="text-white-50">
+                                    Matches recorded in the system
+                                </small>
+                            </div>
+
+                            <div class="rounded-3 p-3 bg-warning bg-opacity-10">
+                                <i class="bi bi-trophy-fill text-warning fs-3"></i>
+                            </div>
                         </div>
                     </div>
                 </div>
@@ -70,123 +125,325 @@ else
 
         </div>
 
-        <!-- Teams Table -->
-        <div class="card bg-dark text-white border-secondary">
+        <!-- Team Directory -->
+        <div class="card bg-dark border-secondary rounded-4 overflow-hidden">
 
-            <div class="card-header border-secondary bg-transparent py-3">
-                <div class="d-flex justify-content-between align-items-center flex-wrap gap-2">
-                    <h5 class="fw-bold mb-0">All Teams</h5>
+            <!-- Card Header -->
+            <div class="card-header bg-transparent border-secondary p-4">
+                <div class="d-flex justify-content-between
+                    align-items-center flex-wrap gap-3">
 
-                    <span class="badge bg-success">
-                        @teams.Count() Teams
+                    <div>
+                        <h5 class="text-white fw-bold mb-1">
+                            All Teams
+                        </h5>
+
+                        <p class="text-white-50 small mb-0">
+                            View and manage your registered teams.
+                        </p>
+                    </div>
+
+                    <span class="badge rounded-pill bg-success text-white px-3 py-2">
+                        @FilteredTeams.Count
+                        @(FilteredTeams.Count == 1 ? "Team" : "Teams")
                     </span>
                 </div>
             </div>
 
-            <div class="card-body">
+            <div class="card-body p-4">
 
-                <!-- Search and Filter -->
+                <!-- Search and Sorting -->
                 <div class="row g-3 mb-4">
 
-                    <div class="col-md-12">
-                        <input type="search"
-                               class="form-control"
-                               placeholder="Search teams by name..." />
+                    <div class="col-12 col-lg-6">
+                        <div class="input-group">
+                            <span class="input-group-text bg-black
+                                text-white-50 border-secondary">
+                                <i class="bi bi-search"></i>
+                            </span>
+
+                            <input type="search"
+                                   class="form-control bg-black text-white
+                            border-secondary shadow-none"
+                                   placeholder="Search by team name or description..."
+                                   @bind="searchTerm"
+                                   @bind:event="oninput" />
+                        </div>
                     </div>
 
+                    <div class="col-8 col-lg-3">
+                        <select class="form-select bg-black text-white
+                            border-secondary shadow-none"
+                                @bind="sortOrder">
+                            <option value="name">Name A-Z</option>
+                            <option value="newest">Newest first</option>
+                            <option value="oldest">Oldest first</option>
+                        </select>
+                    </div>
+
+                    <div class="col-4 col-lg-3">
+                        <button type="button"
+                                class="btn btn-outline-light w-100"
+                                @onclick="LoadPage">
+                            <i class="bi bi-arrow-clockwise me-1"></i>
+                            Refresh
+                        </button>
+                    </div>
                 </div>
 
+                <!-- Teams Table -->
                 <div class="table-responsive">
-                    <table class="table table-dark table-hover align-middle mb-0">
+                    <table class="table table-dark table-hover
+                        align-middle mb-0">
 
                         <thead>
-                            <tr class="text-secondary">
-                                <th class="py-3">TEAM</th>
-                                <th>DESCRIPTION</th>
-                                <th class="text-center">ACTIONS</th>
+                            <tr>
+                                <th class="text-white-50 small py-3 ps-3">
+                                    TEAM
+                                </th>
+
+                                <th class="text-white-50 small py-3">
+                                    DESCRIPTION
+                                </th>
+
+                                <th class="text-white-50 small py-3">
+                                    TEAM ID
+                                </th>
+
+                                <th class="text-white-50 small py-3 text-end pe-3">
+                                    ACTIONS
+                                </th>
                             </tr>
                         </thead>
 
                         <tbody>
-
-                            <!-- Team 1 -->
-                            @foreach (var team in teams)
+                            @if (FilteredTeams.Count == 0)
                             {
                                 <tr>
-                                    <td class="py-3">
-                                        <div class="d-flex align-items-center gap-3">
-                                            <div class="bg-success bg-opacity-25 text-success rounded-3 p-2 fw-bold">
-                                                FC
-                                            </div>
+                                    <td colspan="4" class="text-center py-5">
+                                        <i class="bi bi-shield text-white-50"
+                                           style="font-size: 2.5rem;"></i>
 
-                                            <div>
-                                                <div class="fw-semibold">@team.TeamName</div>
-                                                <small class="text-secondary">Team #@team.Id</small>
-                                            </div>
-                                        </div>
-                                    </td>
+                                        <h6 class="text-white fw-bold mt-3">
+                                            No teams found
+                                        </h6>
 
-                                    <td class="text-secondary">@team.Description</td>
+                                        <p class="text-white-50 small mb-3">
+                                            @if (string.IsNullOrWhiteSpace(searchTerm))
+                                            {
+                                                <text>
+                                                    Create your first team to get started.
+                                                </text>
+                                            }
+                                            else
+                                            {
+                                                <text>
+                                                    Try a different search term.
+                                                </text>
+                                            }
+                                        </p>
 
-                                    <td>
-                                        <div class="d-flex justify-content-center flex-wrap gap-2">
-                                            <button @onclick="() => ViewTeam(team.Id)" class="btn btn-outline-light btn-sm">View</button>
-                                            <button @onclick="() => EditTeam(team.Id)" class="btn btn-outline-warning btn-sm">Edit</button>
-                                            <button @onclick="() => DeleteTeam(team.Id)" class="btn btn-outline-danger btn-sm">Delete</button>
-                                        </div>
+                                        @if (string.IsNullOrWhiteSpace(searchTerm))
+                                        {
+                                            <button type="button"
+                                                    class="btn btn-success btn-sm"
+                                                    @onclick="AddTeam">
+                                                <i class="bi bi-plus-lg me-1"></i>
+                                                Create Team
+                                            </button>
+                                        }
+                                        else
+                                        {
+                                            <button type="button"
+                                                    class="btn btn-outline-light btn-sm"
+                                                    @onclick="ClearSearch">
+                                                Clear Search
+                                            </button>
+                                        }
                                     </td>
                                 </tr>
                             }
-                        </tbody>
+                            else
+                            {
+                                @foreach (var team in FilteredTeams)
+                                {
+                                    <tr>
+                                        <!-- Team Information -->
+                                        <td class="ps-3 py-3">
+                                            <div class="d-flex align-items-center gap-3"
+                                                 style="min-width: 190px;">
 
+                                                <div class="rounded-3 bg-success bg-opacity-10
+                                                    d-flex align-items-center
+                                                    justify-content-center
+                                                    flex-shrink-0"
+                                                     style="width: 46px; height: 46px;">
+                                                    <i class="bi bi-shield-fill text-success fs-4"></i>
+                                                </div>
+
+                                                <div>
+                                                    <div class="fw-semibold text-white mb-1">
+                                                        @team.TeamName
+                                                    </div>
+
+                                                    <small class="text-white-50">
+                                                        Football Team
+                                                    </small>
+                                                </div>
+                                            </div>
+                                        </td>
+
+                                        <!-- Description -->
+                                        <td class="text-white-50">
+                                            <div style="min-width: 180px; max-width: 340px;">
+                                                @if (string.IsNullOrWhiteSpace(team.Description))
+                                                {
+                                                    <span class="fst-italic">
+                                                        No description provided
+                                                    </span>
+                                                }
+                                                else
+                                                {
+                                                    @team.Description
+                                                }
+                                            </div>
+                                        </td>
+
+                                        <!-- Team ID -->
+                                        <td>
+                                            <span class="font-monospace text-white-50 small">
+                                                TEAM-@team.Id.ToString("D3")
+                                            </span>
+                                        </td>
+
+                                        <!-- Always Visible Actions -->
+                                        <td class="text-end pe-3">
+                                            <div class="d-flex justify-content-end
+                                                align-items-center gap-2">
+
+                                                <button type="button"
+                                                        class="btn btn-outline-light btn-sm"
+                                                        title="View team details"
+                                                        @onclick="() => ViewTeam(team.Id)">
+                                                    <i class="bi bi-eye me-1"></i>
+                                                    <span>View</span>
+                                                </button>
+
+                                                <button type="button"
+                                                        class="btn btn-outline-warning btn-sm"
+                                                        title="Edit team"
+                                                        @onclick="() => EditTeam(team.Id)">
+                                                    <i class="bi bi-pencil me-1"></i>
+                                                    <span>Edit</span>
+                                                </button>
+
+                                                <button type="button"
+                                                        class="btn btn-outline-danger btn-sm"
+                                                        title="Delete team"
+                                                        @onclick="() => DeleteTeam(team.Id)">
+                                                    <i class="bi bi-trash3 me-1"></i>
+                                                    <span>Delete</span>
+                                                </button>
+
+                                            </div>
+                                        </td>
+                                    </tr>
+                                }
+                            }
+                        </tbody>
                     </table>
                 </div>
 
+                <!-- Footer -->
+                <div class="d-flex justify-content-between align-items-center
+                    flex-wrap gap-2 border-top border-secondary pt-3 mt-3">
+
+                    <small class="text-white-50">
+                        Showing @FilteredTeams.Count of @teams.Count teams
+                    </small>
+
+                    @if (!string.IsNullOrWhiteSpace(searchTerm))
+                    {
+                        <button type="button"
+                                class="btn btn-link btn-sm text-success
+                            text-decoration-none p-0"
+                                @onclick="ClearSearch">
+                            Clear search
+                        </button>
+                    }
+                </div>
             </div>
         </div>
-
-    </div>
-}
+    }
+</div>
 
 @code {
-    //fetch all Team without details
-
     private List<TeamsDto> teams = new();
-
     private DashboardStatsDto stats = new();
+
     private bool isLoading = true;
+    private string? errorMessage;
+    private string searchTerm = string.Empty;
+    private string sortOrder = "name";
 
-    private string errorMessage;
-
-    private async Task LoadTeams()
-    {
-        teams = await http.GetFromJsonAsync<List<TeamsDto>>(
-            "https://localhost:44374/api/Teams") ?? new();
-    }
+    private List<TeamsDto> FilteredTeams =>
+        (sortOrder switch
+        {
+            "newest" => teams.OrderByDescending(t => t.Id),
+            "oldest" => teams.OrderBy(t => t.Id),
+            _ => teams.OrderBy(t => t.TeamName)
+        })
+        .Where(team =>
+            string.IsNullOrWhiteSpace(searchTerm) ||
+            (team.TeamName?.Contains(
+                searchTerm, StringComparison.OrdinalIgnoreCase) ?? false) ||
+            (team.Description?.Contains(
+                searchTerm, StringComparison.OrdinalIgnoreCase) ?? false))
+        .ToList();
 
     protected override async Task OnInitializedAsync()
     {
+        await LoadPage();
+    }
+
+    private async Task LoadPage()
+    {
+        isLoading = true;
+        errorMessage = null;
+
         try
         {
             await LoadTeams();
 
-            stats = await http.GetFromJsonAsync<DashboardStatsDto>("https://localhost:44374/api/Dashboard/stats") ?? new();
+            stats = await http.GetFromJsonAsync<DashboardStatsDto>(
+                "https://localhost:44374/api/Dashboard/stats")
+                ?? new DashboardStatsDto();
         }
-
         catch (HttpRequestException)
         {
-            errorMessage = "Unable to load teams. Please try again.";
+            errorMessage =
+                "Unable to connect to the API. Check that the backend is running.";
         }
-
+        catch (System.Text.Json.JsonException)
+        {
+            errorMessage = "The server returned an invalid response.";
+        }
         finally
         {
             isLoading = false;
         }
     }
 
-    private void ViewTeam(int id)
+    private async Task LoadTeams()
     {
-        navigation.NavigateTo($"/teams/{id}/details");
+        teams = await http.GetFromJsonAsync<List<TeamsDto>>(
+            "https://localhost:44374/api/Teams")
+            ?? new List<TeamsDto>();
+    }
+
+    private void ClearSearch()
+    {
+        searchTerm = string.Empty;
     }
 
     private void AddTeam()
@@ -194,10 +451,21 @@ else
         navigation.NavigateTo("/teams/create");
     }
 
+    private void ViewTeam(int id)
+    {
+        navigation.NavigateTo($"/teams/{id}/details");
+    }
+
+    private void EditTeam(int id)
+    {
+        navigation.NavigateTo($"/teams/{id}/edit");
+    }
+
     private async Task DeleteTeam(int teamId)
     {
         bool confirmed = await JS.InvokeAsync<bool>(
-            "confirm", "Are you sure you want to delete this team?");
+            "confirm",
+            "Are you sure you want to delete this team?");
 
         if (!confirmed)
             return;
@@ -211,23 +479,32 @@ else
 
             if (response.IsSuccessStatusCode)
             {
-                await JS.InvokeVoidAsync("alert", message);
+                await JS.InvokeVoidAsync(
+                    "alert",
+                    string.IsNullOrWhiteSpace(message)
+                        ? "Team deleted successfully."
+                        : message);
+
                 await LoadTeams();
+
+                stats = await http.GetFromJsonAsync<DashboardStatsDto>(
+                    "https://localhost:44374/api/Dashboard/stats")
+                    ?? new DashboardStatsDto();
             }
             else
             {
-                await JS.InvokeVoidAsync("alert", message);
+                await JS.InvokeVoidAsync(
+                    "alert",
+                    string.IsNullOrWhiteSpace(message)
+                        ? "Unable to delete this team."
+                        : message);
             }
         }
-        catch (Exception)
+        catch (HttpRequestException)
         {
-            await JS.InvokeVoidAsync("alert", "An error occurred while deleting the team.");
+            await JS.InvokeVoidAsync(
+                "alert",
+                "Unable to connect to the server.");
         }
     }
-
-    private void EditTeam(int id)
-    {
-        navigation.NavigateTo($"/teams/{id}/edit");
-    }
-
 }
