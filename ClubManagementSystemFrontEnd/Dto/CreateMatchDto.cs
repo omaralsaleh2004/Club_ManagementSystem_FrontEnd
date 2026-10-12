@@ -11,12 +11,6 @@ namespace ClubManagementSystemFrontEnd.Dto
         [Range(1, int.MaxValue, ErrorMessage = "Please select an away team.")]
         public int AwayId { get; set; }
 
-        [Range(0, int.MaxValue, ErrorMessage = "Home score cannot be negative.")]
-        public int HomeScore { get; set; }
-
-        [Range(0, int.MaxValue, ErrorMessage = "Away score cannot be negative.")]
-        public int AwayScore { get; set; }
-
         [Required(ErrorMessage = "Please enter the match location.")]
         [StringLength(100, ErrorMessage = "Location cannot exceed 100 characters.")]
         public string Location { get; set; } = string.Empty;

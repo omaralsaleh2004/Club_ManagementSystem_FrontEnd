@@ -1,0 +1,99 @@
+﻿@implements IAsyncDisposable
+@using System.Threading
+
+@if (timeRemaining > TimeSpan.Zero)
+{
+    <p class="text-success fw-bold">
+        Starts in: @timeRemaining.ToString(@"dd\:hh\:mm\:ss")
+    </p>
+}
+else if (elapsedTime.TotalMinutes < 90)
+{
+    <p class="text-danger fw-bold">
+        <i class="bi bi-broadcast"></i>
+        LIVE @matchMinute'
+    </p>
+}
+else
+{
+    <p class="text-secondary fw-bold">
+        Full Time
+    </p>
+}
+
+@code {
+    [Parameter]
+    public DateTime MatchDate { get; set; }
+
+    private TimeSpan timeRemaining;
+    private TimeSpan elapsedTime;
+    private int matchMinute;
+
+    private PeriodicTimer? timer;
+    private CancellationTokenSource? cancellationTokenSource;
+
+    protected override void OnInitialized()
+    {
+        UpdateMatchTime();
+
+        cancellationTokenSource = new CancellationTokenSource();
+        timer = new PeriodicTimer(TimeSpan.FromSeconds(1));
+
+        _ = RunTimerAsync(cancellationTokenSource.Token);
+    }
+
+    private void UpdateMatchTime()
+    {
+        var now = DateTime.Now;
+
+        timeRemaining = MatchDate - now;
+
+        if (timeRemaining > TimeSpan.Zero)
+        {
+            elapsedTime = TimeSpan.Zero;
+            matchMinute = 0;
+            return;
+        }
+
+        timeRemaining = TimeSpan.Zero;
+        elapsedTime = now - MatchDate;
+
+        if (elapsedTime.TotalMinutes >= 90)
+        {
+            matchMinute = 90;
+        }
+        else
+        {
+            matchMinute = (int)elapsedTime.TotalMinutes + 1;
+        }
+    }
+
+    private async Task RunTimerAsync(CancellationToken cancellationToken)
+    {
+        try
+        {
+            while (timer != null &&
+                   await timer.WaitForNextTickAsync(cancellationToken))
+            {
+                await InvokeAsync(() =>
+                {
+                    UpdateMatchTime();
+                    StateHasChanged();
+                });
+            }
+        }
+        catch (OperationCanceledException)
+        {
+            // The component is being disposed.
+        }
+    }
+
+    public ValueTask DisposeAsync()
+    {
+        cancellationTokenSource?.Cancel();
+        timer?.Dispose();
+        cancellationTokenSource?.Dispose();
+
+        return ValueTask.CompletedTask;
+    }
+}

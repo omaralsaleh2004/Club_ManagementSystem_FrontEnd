@@ -1,4 +1,5 @@
-﻿@page "/matches/create"
+﻿```razor
+@page "/matches/create"
 @using ClubManagementSystemFrontEnd.Dto
 @using Microsoft.AspNetCore.Components.Forms
 @inject HttpClient http
@@ -56,7 +57,6 @@
                     </h5>
 
                     <div class="row g-4 mb-4">
-
                         <div class="col-12 col-md-6">
                             <label class="form-label">Home Team</label>
 
@@ -94,7 +94,6 @@
                             <ValidationMessage For="@(() => match.AwayId)"
                                                class="text-danger" />
                         </div>
-
                     </div>
 
                     @if (match.HomeId != 0 &&
@@ -114,9 +113,8 @@
                     </h5>
 
                     <div class="row g-4 mb-4">
-
                         <div class="col-12 col-md-6">
-                            <label class="form-label">Match Date</label>
+                            <label class="form-label">Match Date and Time</label>
 
                             <InputDate @bind-Value="match.Date"
                                        Type="InputDateType.DateTimeLocal"
@@ -136,54 +134,10 @@
                             <ValidationMessage For="@(() => match.Location)"
                                                class="text-danger" />
                         </div>
-
-                    </div>
-
-                    <hr class="border-secondary my-4" />
-
-                    <!-- Score -->
-                    <h5 class="fw-bold mb-4">
-                        <i class="bi bi-trophy me-2"></i>
-                        Match Score
-                    </h5>
-
-                    <p class="text-secondary small mb-3">
-                        Leave the scores at zero if the match has not started.
-                    </p>
-
-                    <div class="row g-4 mb-4">
-
-                        <div class="col-6 col-md-5">
-                            <label class="form-label">Home Score</label>
-
-                            <InputNumber @bind-Value="match.HomeScore"
-                                         class="form-control bg-secondary text-white border-secondary" />
-
-                            <ValidationMessage For="@(() => match.HomeScore)"
-                                               class="text-danger" />
-                        </div>
-
-                        <div class="col-6 col-md-2 d-flex align-items-end justify-content-center">
-                            <span class="fs-3 fw-bold text-secondary mb-1">
-                                VS
-                            </span>
-                        </div>
-
-                        <div class="col-6 col-md-5">
-                            <label class="form-label">Away Score</label>
-
-                            <InputNumber @bind-Value="match.AwayScore"
-                                         class="form-control bg-secondary text-white border-secondary" />
-
-                            <ValidationMessage For="@(() => match.AwayScore)"
-                                               class="text-danger" />
-                        </div>
-
                     </div>
 
                     <!-- Actions -->
                     <div class="d-flex justify-content-end gap-2 border-top border-secondary pt-4">
-
                         <a href="/matches" class="btn btn-outline-light">
                             Cancel
                         </a>
@@ -195,11 +149,9 @@
 
                             @(isSubmitting ? "Creating..." : "Create Match")
                         </button>
-
                     </div>
 
                 </EditForm>
-
             </div>
         </div>
     }
@@ -271,3 +223,4 @@
         }
     }
 }
+```
