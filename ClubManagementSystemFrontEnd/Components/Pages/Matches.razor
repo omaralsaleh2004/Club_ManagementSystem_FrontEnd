@@ -248,10 +248,10 @@
                     </label>
 
                     <select class="form-select bg-black text-white border-secondary"
-                            @bind="sortOrder">
+                            @bind="sortOrder"
+                            @bind:after="LoadMatchesAsync">
                         <option value="Newest">Newest First</option>
                         <option value="Oldest">Oldest First</option>
-                        <option value="HomeTeam">Home Team</option>
                     </select>
                 </div>
 
@@ -277,7 +277,7 @@
                     <p class="text-secondary mt-3">Loading matches...</p>
                 </div>
             }
-            else if (!FilteredMatches.Any())
+            else if (!matches.Any())
             {
                 <div class="text-center py-5">
                     <i class="bi bi-calendar-x text-secondary fs-1"></i>
@@ -304,7 +304,7 @@
                         </thead>
 
                         <tbody>
-                            @foreach (var match in FilteredMatches)
+                            @foreach (var match in matches)
                             {
                                 <tr @key="match.Id">
                                     <td class="ps-3 fw-semibold">
@@ -417,19 +417,6 @@
     private string selectedStatus = "All";
     private string sortOrder = "Newest";
 
-    private IEnumerable<MatchesDto> FilteredMatches
-    {
-        get
-        {
-            return sortOrder switch
-            {
-                "Oldest" => matches.OrderBy(m => m.Date),
-                "HomeTeam" => matches.OrderBy(m => m.HomeTeamName),
-                _ => matches.OrderByDescending(m => m.Date)
-            };
-        }
-    }
-
     protected override async Task OnInitializedAsync()
     {
         await LoadMatchesAsync();
@@ -445,18 +432,23 @@
 
             string url = "https://localhost:44374/api/Matches";
 
+
             if (selectedStatus != "All" &&
                 !string.IsNullOrWhiteSpace(searchTerm))
             {
-                url = $"https://localhost:44374/api/Matches?search={searchTerm}&status={selectedStatus}";
+                url = $"{url}?search={searchTerm}&status={selectedStatus}&sortOrder={sortOrder}";
             }
             else if (selectedStatus != "All")
             {
-                url = $"https://localhost:44374/api/Matches?status={selectedStatus}";
+                url = $"{url}?status={selectedStatus}&sortOrder={sortOrder}";
             }
             else if (!string.IsNullOrWhiteSpace(searchTerm))
             {
-                url = $"https://localhost:44374/api/Matches?search={searchTerm}";
+                url = $"{url}?search={searchTerm}&sortOrder={sortOrder}";
+            }
+            else
+            {
+                url = $"{url}?sortOrder={sortOrder}";
             }
 
             matches = await http.GetFromJsonAsync<List<MatchesDto>>(url)
