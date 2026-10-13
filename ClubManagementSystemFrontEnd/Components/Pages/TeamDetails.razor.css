@@ -1,0 +1,222 @@
+
+.team-details-logo {
+    width: 100px;
+    height: 100px;
+    flex-shrink: 0;
+    background: linear-gradient(145deg, #1d3325, #142019);
+    border: 1px solid rgb(74 222 128 / 25%);
+    font-size: 3.4rem;
+}
+
+.team-member-summary {
+    min-width: 115px;
+    background: #141a16;
+    border: 1px solid #2b352e;
+}
+
+.team-info-item {
+    background: #141a16;
+    border: 1px solid #2b352e;
+    transition: border-color 0.2s ease, background-color 0.2s ease;
+}
+
+    .team-info-item:hover {
+        background: #19221b;
+        border-color: rgb(74 222 128 / 35%);
+    }
+
+.team-info-icon {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 44px;
+    height: 44px;
+    flex-shrink: 0;
+    background: rgb(74 222 128 / 10%);
+    font-size: 1.25rem;
+}
+
+.team-description {
+    color: #d1d5db;
+    line-height: 1.8;
+    overflow-wrap: anywhere;
+}
+
+.team-members-table thead th {
+    color: #929e95;
+    background: #141a16;
+    border-bottom: 1px solid #2b352e;
+    font-size: 0.72rem;
+    font-weight: 700;
+    letter-spacing: 0.8px;
+    white-space: nowrap;
+}
+
+.team-members-table tbody td {
+    border-bottom: 1px solid #2b352e;
+}
+
+.team-members-table tbody tr:last-child td {
+    border-bottom: none;
+}
+
+.team-members-table tbody tr:hover td {
+    background-color: rgb(74 222 128 / 4%);
+}
+
+.player-avatar {
+    width: 43px;
+    height: 43px;
+    flex-shrink: 0;
+    color: #4ade80;
+    background: rgb(74 222 128 / 10%);
+    border: 1px solid rgb(74 222 128 / 18%);
+    font-size: 1.35rem;
+}
+
+.jersey-number {
+    min-width: 40px;
+    height: 40px;
+    padding: 0 8px;
+    color: #86efac;
+    background: rgb(74 222 128 / 9%);
+    border: 1px solid rgb(74 222 128 / 20%);
+    font-size: 1rem;
+    font-weight: 700;
+}
+
+
+/* General text */
+.container-fluid {
+    color: #f1f5f2;
+    font-size: 0.95rem;
+    line-height: 1.6;
+}
+
+    .container-fluid h1,
+    .container-fluid h2,
+    .container-fluid h3,
+    .container-fluid h5,
+    .container-fluid h6 {
+        color: #f8fafc;
+        line-height: 1.3;
+        letter-spacing: -0.25px;
+    }
+
+    .container-fluid p {
+        line-height: 1.7;
+    }
+
+    /* Muted text: readable, not too dark */
+    .container-fluid .text-secondary {
+        color: #a7b3aa !important;
+    }
+
+    .container-fluid .text-success {
+        color: #6ee7a0 !important;
+    }
+
+    /* Page title */
+    .container-fluid h1 {
+        font-size: clamp(1.65rem, 3vw, 2rem);
+        font-weight: 750 !important;
+    }
+
+    .container-fluid h2 {
+        font-size: clamp(1.4rem, 2.5vw, 1.8rem);
+    }
+
+/* Team information labels */
+.team-info-item p {
+    font-size: 0.82rem;
+    font-weight: 500;
+}
+
+.team-info-item h6 {
+    font-size: 1rem;
+    font-weight: 650;
+    overflow-wrap: anywhere;
+}
+
+.team-description {
+    color: #e2e8e3 !important;
+    font-size: 0.95rem;
+    line-height: 1.8;
+}
+
+/* Badges */
+.container-fluid .badge {
+    font-size: 0.78rem;
+    font-weight: 600;
+    line-height: 1.4;
+    letter-spacing: 0.1px;
+}
+
+/* Members section */
+.team-members-table {
+    color: #e8eee9;
+    font-size: 0.9rem;
+}
+
+    .team-members-table thead th {
+        color: #b2beb5 !important;
+        font-size: 0.72rem;
+        font-weight: 700;
+        letter-spacing: 0.7px;
+    }
+
+    .team-members-table tbody td {
+        color: #e8eee9;
+        vertical-align: middle;
+    }
+
+        .team-members-table tbody td .fw-semibold {
+            color: #f8fafc;
+            font-size: 0.92rem;
+            overflow-wrap: anywhere;
+        }
+
+        .team-members-table tbody td small {
+            color: #a7b3aa !important;
+            font-size: 0.78rem;
+        }
+
+/* Buttons */
+.container-fluid .btn {
+    font-size: 0.88rem;
+    font-weight: 600;
+    line-height: 1.5;
+}
+
+/* Mobile readability */
+@media (max-width: 576px) {
+    .container-fluid {
+        font-size: 0.9rem;
+    }
+
+    .team-members-table {
+        font-size: 0.84rem;
+    }
+
+        .team-members-table thead th {
+            font-size: 0.67rem;
+        }
+}
+
+
+@media (max-width: 576px) {
+    .team-details-logo {
+        width: 75px;
+        height: 75px;
+        font-size: 2.6rem;
+    }
+
+    .team-member-summary {
+        min-width: 95px;
+    }
+
+    .team-members-table th,
+    .team-members-table td {
+        padding-right: 12px;
+    }
+}

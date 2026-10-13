@@ -1,0 +1,297 @@
+/* CSS for Teams component */
+
+/* =========================================
+   TEAM DIRECTORY — DESIGN SYSTEM
+   ========================================= */
+
+.teams-page {
+    --team-green: #22c55e;
+    --team-green-hover: #16a34a;
+    --team-surface: #151a22;
+    --team-surface-raised: #1b222d;
+    --team-border: #303946;
+    --team-muted: #9ca8b8;
+    color: #f1f5f9;
+    padding-bottom: 2rem;
+}
+
+    /* Page heading */
+
+    .teams-page h2 {
+        letter-spacing: -0.8px;
+    }
+
+    .teams-page h5,
+    .teams-page h6 {
+        letter-spacing: -0.2px;
+    }
+
+    .teams-page .text-white-50 {
+        color: var(--team-muted) !important;
+    }
+
+    /* Cards */
+
+    .teams-page .card {
+        background-color: var(--team-surface) !important;
+        border: 1px solid var(--team-border) !important;
+        border-radius: 16px !important;
+        box-shadow: 0 8px 28px rgba(0, 0, 0, 0.12);
+    }
+
+    .teams-page .card-header {
+        background-color: var(--team-surface-raised) !important;
+        border-bottom: 1px solid var(--team-border) !important;
+    }
+
+    .teams-page .card-body {
+        min-width: 0;
+    }
+
+    .teams-page .row.g-3 > [class*="col-"] > .card {
+        transition: border-color 0.2s ease, transform 0.2s ease;
+    }
+
+        .teams-page .row.g-3 > [class*="col-"] > .card:hover {
+            border-color: #455344 !important;
+            transform: translateY(-2px);
+        }
+
+    /* Statistics */
+
+    .teams-page .card-body h2 {
+        font-size: clamp(1.8rem, 3vw, 2.4rem);
+        line-height: 1.2;
+        font-variant-numeric: tabular-nums;
+    }
+
+    .teams-page .rounded-4 {
+        border-radius: 16px !important;
+    }
+
+    /* Buttons */
+
+    .teams-page .btn {
+        border-radius: 10px;
+        font-weight: 500;
+        transition: background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease, transform 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .teams-page .btn-success {
+        background-color: var(--team-green);
+        border-color: var(--team-green);
+        color: #07130b;
+        font-weight: 700;
+    }
+
+        .teams-page .btn-success:hover {
+            background-color: var(--team-green-hover);
+            border-color: var(--team-green-hover);
+            color: #fff;
+            transform: translateY(-1px);
+            box-shadow: 0 5px 18px rgba(34, 197, 94, 0.16);
+        }
+
+    .teams-page .btn-outline-light {
+        border-color: #414b59;
+        color: #dbe2ea;
+        background-color: rgba(255, 255, 255, 0.02);
+    }
+
+        .teams-page .btn-outline-light:hover {
+            background-color: #303946;
+            border-color: #64748b;
+            color: #fff;
+            transform: translateY(-1px);
+        }
+
+    .teams-page .btn-outline-warning:hover,
+    .teams-page .btn-outline-danger:hover {
+        transform: translateY(-1px);
+    }
+
+    /* Search and sorting */
+
+    .teams-page .input-group-text,
+    .teams-page .form-control,
+    .teams-page .form-select {
+        min-height: 44px;
+        background-color: #10151c !important;
+        border-color: #35404e !important;
+        color: #f1f5f9 !important;
+    }
+
+    .teams-page .input-group-text {
+        border-radius: 10px 0 0 10px;
+    }
+
+    .teams-page .input-group .form-control {
+        border-radius: 0 10px 10px 0;
+    }
+
+    .teams-page .form-select {
+        border-radius: 10px;
+    }
+
+    .teams-page .form-control::placeholder {
+        color: #778396;
+        opacity: 1;
+    }
+
+    .teams-page .form-control:focus,
+    .teams-page .form-select:focus {
+        border-color: var(--team-green) !important;
+        box-shadow: 0 0 0 3px rgba(34, 197, 94, 0.12) !important;
+    }
+
+    .teams-page .form-select option {
+        background-color: #10151c;
+        color: #f1f5f9;
+    }
+
+    .teams-page .form-label {
+        font-size: 0.72rem;
+        letter-spacing: 0.65px;
+    }
+
+    /* Table container */
+
+    .teams-page .table-responsive {
+        border: 1px solid var(--team-border);
+        border-radius: 12px;
+        overflow-x: auto;
+    }
+
+    .teams-page .table {
+        --bs-table-bg: transparent;
+        --bs-table-color: #e5eaf1;
+        --bs-table-border-color: #2c3541;
+        --bs-table-hover-bg: rgba(34, 197, 94, 0.045);
+        --bs-table-hover-color: #fff;
+        margin-bottom: 0;
+    }
+
+        .teams-page .table thead th {
+            background-color: #11161e;
+            border-bottom: 1px solid #35404e;
+            color: #9ca8b8;
+            font-size: 0.7rem;
+            font-weight: 700;
+            letter-spacing: 0.9px;
+            white-space: nowrap;
+        }
+
+        .teams-page .table tbody td {
+            padding-top: 1rem;
+            padding-bottom: 1rem;
+            border-bottom-color: #29323e;
+        }
+
+        .teams-page .table tbody tr:last-child td {
+            border-bottom: 0;
+        }
+
+        .teams-page .table tbody tr {
+            transition: background-color 0.18s ease;
+        }
+
+        /* Team icons */
+
+        .teams-page .table tbody td .rounded-3 {
+            border: 1px solid rgba(34, 197, 94, 0.13);
+            transition: transform 0.2s ease;
+        }
+
+        .teams-page .table tbody tr:hover .rounded-3 {
+            transform: scale(1.04);
+        }
+
+    /* Team IDs */
+
+    .teams-page .font-monospace {
+        white-space: nowrap;
+        letter-spacing: 0.2px;
+    }
+
+    /* Action buttons */
+
+    .teams-page .table .btn {
+        padding-top: 0.45rem;
+        padding-bottom: 0.45rem;
+        font-size: 0.8rem;
+        white-space: nowrap;
+    }
+
+        .teams-page .table .btn i {
+            font-size: 0.85rem;
+        }
+
+    /* Badges */
+
+    .teams-page .badge {
+        font-size: 0.78rem;
+        font-weight: 600;
+        letter-spacing: 0.1px;
+    }
+
+    /* Empty state */
+
+    .teams-page .table tbody td[colspan="4"] {
+        padding: 3.5rem 1rem !important;
+    }
+
+    /* Footer */
+
+    .teams-page .border-top {
+        border-color: var(--team-border) !important;
+    }
+
+    /* Keyboard accessibility */
+
+    .teams-page .btn:focus-visible {
+        outline: 2px solid var(--team-green);
+        outline-offset: 3px;
+        box-shadow: none;
+    }
+
+/* Responsive design */
+
+@media (max-width: 767.98px) {
+    .teams-page .card-body {
+        padding: 1rem !important;
+    }
+
+    .teams-page .card-header {
+        padding: 1rem !important;
+    }
+
+    .teams-page .table-responsive {
+        border-radius: 10px;
+    }
+
+    .teams-page .table tbody td {
+        padding-top: 0.85rem;
+        padding-bottom: 0.85rem;
+    }
+
+    .teams-page .table .btn {
+        padding-right: 0.6rem;
+        padding-left: 0.6rem;
+    }
+
+    .teams-page .card-body h2 {
+        font-size: 1.8rem;
+    }
+}
+
+/* Respect reduced-motion preferences */
+
+@media (prefers-reduced-motion: reduce) {
+    .teams-page *,
+    .teams-page *::before,
+    .teams-page *::after {
+        transition: none !important;
+        animation: none !important;
+        scroll-behavior: auto !important;
+    }
+}

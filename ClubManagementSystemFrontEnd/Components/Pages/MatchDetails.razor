@@ -2,15 +2,13 @@
 @using ClubManagementSystemFrontEnd.Dto
 @inject HttpClient http
 
-<div class="container py-5">
+<div class="container py-5 match-details-page">
 
     @if (isLoading)
     {
-        <div class="text-center text-secondary py-5">
-            <div class="spinner-border text-success mb-3"
-                 role="status">
-            </div>
-            <p>Loading match details...</p>
+        <div class="match-details-loading">
+            <div class="spinner-border text-success" role="status"></div>
+            <p class="text-secondary mt-3 mb-0">Loading match details...</p>
         </div>
     }
     else if (errorMessage != null)
@@ -27,141 +25,137 @@
     else if (match != null)
     {
         <!-- Page Header -->
-        <div class="d-flex justify-content-between
-                    align-items-center flex-wrap gap-3 mb-4">
+        <div class="match-details-header d-flex justify-content-between
+            align-items-center flex-wrap gap-3 mb-4">
 
             <div>
-                <h2 class="text-white fw-bold mb-1">
-                    <i class="bi bi-trophy text-success me-2"></i>
-                    Match Details
-                </h2>
+                <div class="match-details-eyebrow mb-2">
+                    <i class="bi bi-trophy-fill me-2"></i>
+                    CLUB MANAGEMENT
+                </div>
+
+                <h2 class="text-white fw-bold mb-2">Match Details</h2>
 
                 <p class="text-secondary mb-0">
                     View match information and results
                 </p>
             </div>
 
-            <a href="/matches" class="btn btn-outline-light">
-                <i class="bi bi-arrow-left me-2"></i>
-                Back
+            <a href="/matches" class="btn btn-outline-light match-back-btn">
+                <i class="bi bi-arrow-left me-2"></i>Back to Matches
             </a>
         </div>
 
         <!-- Main Match Card -->
-        <div class="card bg-dark text-white border-secondary shadow mb-4">
-            <div class="card-body p-4 p-md-5">
+        <div class="card match-hero-card mb-4">
+            <div class="card-body p-4 p-lg-5">
 
-                <!-- Match Date -->
-                <div class="text-center mb-5">
+                <!-- Match Status and Date -->
+                <div class="text-center match-date-section mb-5">
 
-                     <span class="badge bg-opacity-25 px-3 py-2 mb-3
-                       @(match.HomeScore.HasValue && match.AwayScore.HasValue
-                          ? "bg-success text-success"
-                          :DateTime.Now < match.Date
-                          ? "bg-warning text-warning"
-                           : DateTime.Now < match.Date.AddMinutes(90)
-                            ? "bg-danger text-danger"
-                             : "bg-secondary text-secondary")">
+                    <span class="badge match-status-badge
+                        @(match.HomeScore.HasValue && match.AwayScore.HasValue
+                            ? "match-status-completed"
+                            : DateTime.Now < match.Date
+                                ? "match-status-upcoming"
+                                : DateTime.Now < match.Date.AddMinutes(90)
+                                    ? "match-status-live"
+                                    : "match-status-finished")">
 
-                        <i class="bi bi-calendar-event me-2"></i>
+                        <span class="match-status-dot"></span>
 
-                     @(match.HomeScore.HasValue && match.AwayScore.HasValue
-                     ? "Match Result"
-                    : DateTime.Now < match.Date
-                     ? "Upcoming Match"
-                        : DateTime.Now < match.Date.AddMinutes(90)
-                         ? "Live Match"
-                        : "Finished")
-                        </span>
+                        @(match.HomeScore.HasValue && match.AwayScore.HasValue
+                            ? "Match Result"
+                            : DateTime.Now < match.Date
+                                ? "Upcoming Match"
+                                : DateTime.Now < match.Date.AddMinutes(90)
+                                    ? "Live Match"
+                                    : "Finished")
+                    </span>
 
+                    <h5 class="text-white fw-semibold mt-3 mb-1">
+                        @match.Date.ToString("dddd, dd MMMM yyyy")
+                    </h5>
 
                     <p class="text-secondary mb-0">
-                        @match.Date.ToString("dddd, dd MMMM yyyy")
-                    </p>
-
-                    <p class="text-secondary small mb-0">
+                        <i class="bi bi-clock me-2"></i>
                         @match.Date.ToString("hh:mm tt")
                     </p>
                 </div>
 
                 <!-- Teams and Score -->
-                <div class="row align-items-center text-center g-4">
+                <div class="row align-items-center text-center g-4 match-scoreboard">
 
                     <!-- Home Team -->
                     <div class="col-12 col-md-4">
-                        <div class="border border-secondary rounded-4 p-4 h-100">
-                            <i class="bi bi-shield-fill display-3
-                                      text-success"></i>
+                        <div class="match-team-panel h-100">
+                            <div class="match-team-crest">
+                                <i class="bi bi-shield-fill"></i>
+                            </div>
 
-                            <h4 class="fw-bold mt-3 mb-2">
+                            <h4 class="match-team-name mt-3 mb-2">
                                 @match.HomeTeamName
                             </h4>
 
-                            <span class="badge bg-secondary">
-                                Home Team
+                            <span class="match-team-label">
+                                HOME TEAM
                             </span>
                         </div>
                     </div>
 
                     <!-- Score or Countdown -->
                     <div class="col-12 col-md-4">
+                        <div class="match-score-panel">
 
-                        @if (match.HomeScore.HasValue &&
-                             match.AwayScore.HasValue)
-                        {
-                            <p class="text-secondary text-uppercase
-                                      small fw-semibold mb-3">
-                                Final Score
-                            </p>
+                            @if (match.HomeScore.HasValue &&
+                                 match.AwayScore.HasValue)
+                            {
+                                <p class="match-section-label mb-3">
+                                    FINAL SCORE
+                                </p>
 
-                            <div class="d-flex justify-content-center
-                                        align-items-center gap-3">
-                                <h1 class="display-3 fw-bold mb-0
-                                           text-white">
-                                    @match.HomeScore
-                                </h1>
+                                <div class="match-score d-flex justify-content-center
+                                    align-items-center gap-3">
+                                    <span>@match.HomeScore</span>
+                                    <span class="match-score-divider">:</span>
+                                    <span>@match.AwayScore</span>
+                                </div>
 
-                                <span class="text-secondary fs-2">-</span>
+                                <p class="match-result-text mt-3 mb-0">
+                                    @(match.HomeScore > match.AwayScore
+                                        ? $"{match.HomeTeamName} won"
+                                        : match.AwayScore > match.HomeScore
+                                            ? $"{match.AwayTeamName} won"
+                                            : "Match Draw")
+                                </p>
+                            }
+                            else
+                            {
+                                <p class="match-section-label mb-3">
+                                    <i class="bi bi-stopwatch me-2"></i>
+                                    KICKOFF COUNTDOWN
+                                </p>
 
-                                <h1 class="display-3 fw-bold mb-0
-                                           text-white">
-                                    @match.AwayScore
-                                </h1>
-                            </div>
-
-                            <p class="text-success fw-semibold mt-3 mb-0">
-                                @(match.HomeScore > match.AwayScore
-                                    ? $"{match.HomeTeamName} won"
-                                    : match.AwayScore > match.HomeScore
-                                        ? $"{match.AwayTeamName} won"
-                                        : "Match Draw")
-                            </p>
-                        }
-                        else
-                        {
-                            <p class="text-secondary text-uppercase
-                                      small fw-semibold mb-3">
-                                <i class="bi bi-stopwatch me-2"></i>
-                                Kickoff Countdown
-                            </p>
-
-                            <MatchTimer MatchDate="match.Date" />
-                        }
-
+                                <div class="match-countdown">
+                                    <MatchTimer MatchDate="match.Date" />
+                                </div>
+                            }
+                        </div>
                     </div>
 
                     <!-- Away Team -->
                     <div class="col-12 col-md-4">
-                        <div class="border border-secondary rounded-4 p-4 h-100">
-                            <i class="bi bi-shield-fill display-3
-                                      text-success"></i>
+                        <div class="match-team-panel h-100">
+                            <div class="match-team-crest">
+                                <i class="bi bi-shield-fill"></i>
+                            </div>
 
-                            <h4 class="fw-bold mt-3 mb-2">
+                            <h4 class="match-team-name mt-3 mb-2">
                                 @match.AwayTeamName
                             </h4>
 
-                            <span class="badge bg-secondary">
-                                Away Team
+                            <span class="match-team-label">
+                                AWAY TEAM
                             </span>
                         </div>
                     </div>
@@ -171,73 +165,87 @@
         </div>
 
         <!-- General Information -->
-        <div class="card bg-dark text-white border-secondary shadow mb-4">
-            <div class="card-body p-4">
+        <div class="card match-info-card">
+            <div class="card-body p-4 p-lg-5">
 
-                <h5 class="fw-bold mb-4">
-                    <i class="bi bi-info-circle text-success me-2"></i>
-                    General Information
-                </h5>
+                <div class="match-info-heading mb-4">
+                    <div class="match-info-heading-icon">
+                        <i class="bi bi-info-lg"></i>
+                    </div>
+
+                    <div>
+                        <h5 class="text-white fw-bold mb-1">
+                            General Information
+                        </h5>
+                        <p class="text-secondary small mb-0">
+                            Venue, schedule and team information
+                        </p>
+                    </div>
+                </div>
 
                 <div class="row g-3">
 
                     <!-- Location -->
                     <div class="col-12 col-md-6">
-                        <div class="border border-secondary rounded-3
-                                    p-3 h-100">
-                            <p class="text-secondary small mb-2">
-                                <i class="bi bi-geo-alt me-2"></i>
-                                Match Location
-                            </p>
+                        <div class="match-info-item h-100">
+                            <div class="match-info-icon">
+                                <i class="bi bi-geo-alt"></i>
+                            </div>
 
-                            <h6 class="fw-semibold mb-0">
-                                @match.Location
-                            </h6>
+                            <div>
+                                <p class="match-info-label">Match Location</p>
+                                <h6 class="match-info-value mb-0">
+                                    @match.Location
+                                </h6>
+                            </div>
                         </div>
                     </div>
 
                     <!-- Date -->
                     <div class="col-12 col-md-6">
-                        <div class="border border-secondary rounded-3
-                                    p-3 h-100">
-                            <p class="text-secondary small mb-2">
-                                <i class="bi bi-calendar3 me-2"></i>
-                                Match Date
-                            </p>
+                        <div class="match-info-item h-100">
+                            <div class="match-info-icon">
+                                <i class="bi bi-calendar3"></i>
+                            </div>
 
-                            <h6 class="fw-semibold mb-0">
-                                @match.Date.ToString("dd/MM/yyyy hh:mm tt")
-                            </h6>
+                            <div>
+                                <p class="match-info-label">Match Date</p>
+                                <h6 class="match-info-value mb-0">
+                                    @match.Date.ToString("dd/MM/yyyy hh:mm tt")
+                                </h6>
+                            </div>
                         </div>
                     </div>
 
                     <!-- Home Team -->
                     <div class="col-12 col-md-6">
-                        <div class="border border-secondary rounded-3
-                                    p-3 h-100">
-                            <p class="text-secondary small mb-2">
-                                <i class="bi bi-shield me-2"></i>
-                                Home Team
-                            </p>
+                        <div class="match-info-item h-100">
+                            <div class="match-info-icon">
+                                <i class="bi bi-shield"></i>
+                            </div>
 
-                            <h6 class="fw-semibold mb-0">
-                                @match.HomeTeamName
-                            </h6>
+                            <div>
+                                <p class="match-info-label">Home Team</p>
+                                <h6 class="match-info-value mb-0">
+                                    @match.HomeTeamName
+                                </h6>
+                            </div>
                         </div>
                     </div>
 
                     <!-- Away Team -->
                     <div class="col-12 col-md-6">
-                        <div class="border border-secondary rounded-3
-                                    p-3 h-100">
-                            <p class="text-secondary small mb-2">
-                                <i class="bi bi-shield me-2"></i>
-                                Away Team
-                            </p>
+                        <div class="match-info-item h-100">
+                            <div class="match-info-icon">
+                                <i class="bi bi-shield"></i>
+                            </div>
 
-                            <h6 class="fw-semibold mb-0">
-                                @match.AwayTeamName
-                            </h6>
+                            <div>
+                                <p class="match-info-label">Away Team</p>
+                                <h6 class="match-info-value mb-0">
+                                    @match.AwayTeamName
+                                </h6>
+                            </div>
                         </div>
                     </div>
 

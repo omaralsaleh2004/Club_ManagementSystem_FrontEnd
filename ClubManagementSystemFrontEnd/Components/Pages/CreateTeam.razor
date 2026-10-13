@@ -1,8 +1,12 @@
 ﻿@page "/teams/create"
 @using ClubManagementSystemFrontEnd.Dto
+@using Microsoft.AspNetCore.Authorization
+@using Microsoft.AspNetCore.Components.Authorization
 @inject HttpClient http
 @inject NavigationManager navigation
 @inject IJSRuntime JS
+@inject AuthenticationStateProvider AuthStateProvider
+@attribute [Authorize(Roles = "Admin")]
 
 <PageTitle>Create Team</PageTitle>
 
@@ -32,6 +36,14 @@
                 <InputText class="form-control bg-dark text-light border-secondary p-3"
                            @bind-Value="team.TeamName"
                            placeholder="Enter team name" />
+            </div>
+
+            <div class="mb-4">
+                <label class="form-label fw-semibold">Team Stadium</label>
+
+                <InputText class="form-control bg-dark text-light border-secondary p-3"
+                           @bind-Value="team.TeamStadium"
+                           placeholder="Enter team Stadium" />
             </div>
 
             <div class="mb-4">
@@ -69,8 +81,28 @@
 
     private async Task CreateTeamAsync()
     {
-        var response = await http.PostAsJsonAsync(
-            "https://localhost:44374/api/Teams", team);
+        var authState = await AuthStateProvider.GetAuthenticationStateAsync();
+        var token = authState.User.FindFirst("access_token")?.Value;
+
+        if (string.IsNullOrWhiteSpace(token))
+        {
+
+            await JS.InvokeVoidAsync("alert", "Authentication token not found. Please log in again.");
+            return;
+        }
+
+        var request = new HttpRequestMessage(
+            HttpMethod.Post,
+            "https://localhost:44374/api/Teams");
+
+        request.Headers.Authorization =
+            new System.Net.Http.Headers.AuthenticationHeaderValue(
+                "Bearer", token);
+
+        request.Content = JsonContent.Create(team);
+
+        var response = await http.SendAsync(request);
+
 
         if (response.IsSuccessStatusCode)
         {
@@ -80,7 +112,7 @@
         else
         {
             var message = await response.Content.ReadAsStringAsync();
-            await JS.InvokeVoidAsync("alert", message);
+            await JS.InvokeVoidAsync("alert", "UnAuthorized! " + message);
         }
     }
 }

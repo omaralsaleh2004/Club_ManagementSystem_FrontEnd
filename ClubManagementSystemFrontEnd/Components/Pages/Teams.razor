@@ -1,16 +1,18 @@
 ﻿@page "/teams"
 @using ClubManagementSystemFrontEnd.Dto
+@using Microsoft.AspNetCore.Components.Authorization
 @inject HttpClient http
 @inject NavigationManager navigation
+@inject AuthenticationStateProvider AuthStateProvider
 @inject IJSRuntime JS
 
 <PageTitle>Teams | Club Management</PageTitle>
 
-<div class="container-fluid px-0 text-white">
+<div class="container-fluid px-0 text-white teams-page">
 
     @if (isLoading)
     {
-        <div class="card bg-dark border-secondary rounded-4">
+        <div class="card border-secondary rounded-4">
             <div class="card-body text-center py-5">
                 <div class="spinner-border text-success mb-3"
                      role="status">
@@ -26,25 +28,38 @@
     }
     else if (errorMessage != null)
     {
-        <div class="alert alert-danger">
-            <i class="bi bi-exclamation-circle me-2"></i>
-            @errorMessage
+        <div class="alert alert-danger bg-dark border-danger text-white rounded-4 p-4">
+            <div class="d-flex align-items-center gap-3">
+                <i class="bi bi-exclamation-triangle fs-3 text-danger"></i>
 
-            <button class="btn btn-outline-danger btn-sm ms-3"
-                    @onclick="LoadPage">
-                Retry
-            </button>
+                <div class="flex-grow-1">
+                    <h6 class="fw-bold mb-1">Unable to load teams</h6>
+                    <p class="mb-0 text-white-50">@errorMessage</p>
+                </div>
+
+                <button class="btn btn-outline-danger btn-sm"
+                        @onclick="LoadPage">
+                    <i class="bi bi-arrow-clockwise me-1"></i>
+                    Retry
+                </button>
+            </div>
         </div>
     }
     else
     {
         <!-- Page Header -->
-        <div class="d-flex justify-content-between align-items-center
-            flex-wrap gap-3 mb-4">
+        <div class="d-flex justify-content-between align-items-center flex-wrap gap-3 mb-4">
 
             <div>
-                <div class="text-success small fw-semibold mb-2">
-                    CLUB MANAGEMENT / TEAMS
+                <div class="d-flex align-items-center gap-2 mb-2">
+                    <span class="rounded-pill bg-success bg-opacity-10 text-success px-3 py-2 small fw-semibold">
+                        <i class="bi bi-shield-fill me-2"></i>
+                        CLUB MANAGEMENT
+                    </span>
+
+                    <i class="bi bi-chevron-right text-white-50 small"></i>
+
+                    <span class="text-white-50 small">Teams</span>
                 </div>
 
                 <h2 class="fw-bold text-white mb-2">
@@ -52,72 +67,84 @@
                 </h2>
 
                 <p class="text-white-50 mb-0">
-                    Manage your football teams and team information.
+                    Manage your football teams, explore team information,
+                    and track your club.
                 </p>
             </div>
 
-            <button type="button"
-                    class="btn btn-success px-4 py-2 fw-semibold"
-                    @onclick="AddTeam">
-                <i class="bi bi-plus-lg me-2"></i>
-                Create Team
-            </button>
+            <AuthorizeView Roles="Admin">
+                <Authorized>
+                    <button type="button"
+                            class="btn btn-success px-4 py-3 fw-semibold"
+                            @onclick="AddTeam">
+                        <i class="bi bi-plus-lg me-2"></i>
+                        Create Team
+                    </button>
+                </Authorized>
+            </AuthorizeView>
+
         </div>
 
         <!-- Statistics -->
         <div class="row g-3 mb-4">
 
+            <!-- Total Teams -->
             <div class="col-12 col-md-6">
-                <div class="card bg-dark border-secondary rounded-4 h-100">
+                <div class="card h-100">
                     <div class="card-body p-4">
-                        <div class="d-flex justify-content-between
-                            align-items-center">
+                        <div class="d-flex justify-content-between align-items-center">
 
                             <div>
-                                <p class="text-white-50 small fw-semibold mb-2">
-                                    TOTAL TEAMS
-                                </p>
+                                <div class="text-white-50 small fw-semibold mb-3">
+                                    REGISTERED TEAMS
+                                </div>
 
                                 <h2 class="text-white fw-bold mb-2">
                                     @stats.TeamsCount
                                 </h2>
 
-                                <small class="text-white-50">
-                                    Registered football teams
-                                </small>
+                                <span class="text-white-50 small">
+                                    <i class="bi bi-shield-check text-success me-1"></i>
+                                    Teams in your club
+                                </span>
                             </div>
 
-                            <div class="rounded-3 p-3 bg-success bg-opacity-10">
-                                <i class="bi bi-shield-fill text-success fs-3"></i>
+                            <div class="rounded-4 bg-success bg-opacity-10 d-flex align-items-center justify-content-center"
+                                 style="width: 68px; height: 68px;">
+                                <i class="bi bi-shield-fill text-success fs-2"></i>
                             </div>
+
                         </div>
                     </div>
                 </div>
             </div>
 
+            <!-- Total Matches -->
             <div class="col-12 col-md-6">
-                <div class="card bg-dark border-secondary rounded-4 h-100">
+                <div class="card h-100">
                     <div class="card-body p-4">
-                        <div class="d-flex justify-content-between
-                            align-items-center">
+                        <div class="d-flex justify-content-between align-items-center">
 
                             <div>
-                                <p class="text-white-50 small fw-semibold mb-2">
+                                <div class="text-white-50 small fw-semibold mb-3">
                                     TOTAL MATCHES
-                                </p>
+                                </div>
 
                                 <h2 class="text-white fw-bold mb-2">
                                     @stats.MatchesCount
                                 </h2>
 
-                                <small class="text-white-50">
+                                <span class="text-white-50 small">
+                                    <i class="bi bi-calendar-check text-warning me-1"></i>
                                     Matches recorded in the system
-                                </small>
+                                </span>
                             </div>
 
-                            <div class="rounded-3 p-3 bg-warning bg-opacity-10">
-                                <i class="bi bi-trophy-fill text-warning fs-3"></i>
+                            <div class="rounded-4 bg-warning bg-opacity-10 d-flex align-items-center justify-content-center"
+                                 style="width: 68px; height: 68px;">
+                                <i class="bi bi-trophy-fill text-warning fs-2"></i>
                             </div>
+
                         </div>
                     </div>
                 </div>
@@ -126,27 +153,35 @@
         </div>
 
         <!-- Team Directory -->
-        <div class="card bg-dark border-secondary rounded-4 overflow-hidden">
+        <div class="card overflow-hidden">
 
-            <!-- Card Header -->
-            <div class="card-header bg-transparent border-secondary p-4">
-                <div class="d-flex justify-content-between
-                    align-items-center flex-wrap gap-3">
+            <!-- Directory Header -->
+            <div class="card-header p-4">
+                <div class="d-flex justify-content-between align-items-center flex-wrap gap-3">
 
-                    <div>
-                        <h5 class="text-white fw-bold mb-1">
-                            All Teams
-                        </h5>
+                    <div class="d-flex align-items-center gap-3">
+                        <div class="rounded-3 bg-success bg-opacity-10 d-flex align-items-center justify-content-center"
+                             style="width: 48px; height: 48px;">
+                            <i class="bi bi-people-fill text-success fs-4"></i>
+                        </div>
 
-                        <p class="text-white-50 small mb-0">
-                            View and manage your registered teams.
-                        </p>
+                        <div>
+                            <h5 class="text-white fw-bold mb-1">
+                                All Teams
+                            </h5>
+
+                            <p class="text-white-50 small mb-0">
+                                Browse and manage registered teams.
+                            </p>
+                        </div>
                     </div>
 
-                    <span class="badge rounded-pill bg-success text-white px-3 py-2">
+                    <span class="badge rounded-pill bg-success bg-opacity-10 text-success border border-success px-3 py-2">
+                        <i class="bi bi-collection me-1"></i>
                         @FilteredTeams.Count
                         @(FilteredTeams.Count == 1 ? "Team" : "Teams")
                     </span>
+
                 </div>
             </div>
 
@@ -156,15 +191,17 @@
                 <div class="row g-3 mb-4">
 
                     <div class="col-12 col-lg-6">
+                        <label class="form-label text-white-50 small fw-semibold">
+                            SEARCH TEAMS
+                        </label>
+
                         <div class="input-group">
-                            <span class="input-group-text bg-black
-                                text-white-50 border-secondary">
+                            <span class="input-group-text text-white-50 px-3">
                                 <i class="bi bi-search"></i>
                             </span>
 
                             <input type="search"
-                                   class="form-control bg-black text-white
-                            border-secondary shadow-none"
+                                   class="form-control shadow-none"
                                    placeholder="Search by team name or description..."
                                    @bind="searchTerm"
                                    @bind:event="oninput" />
@@ -172,8 +209,11 @@
                     </div>
 
                     <div class="col-8 col-lg-3">
-                        <select class="form-select bg-black text-white
-                            border-secondary shadow-none"
+                        <label class="form-label text-white-50 small fw-semibold">
+                            SORT BY
+                        </label>
+
+                        <select class="form-select shadow-none"
                                 @bind="sortOrder">
                             <option value="name">Name A-Z</option>
                             <option value="newest">Newest first</option>
@@ -182,35 +222,39 @@
                     </div>
 
                     <div class="col-4 col-lg-3">
+                        <label class="form-label text-white-50 small fw-semibold">
+                            &nbsp;
+                        </label>
+
                         <button type="button"
-                                class="btn btn-outline-light w-100"
+                                class="btn btn-outline-light w-100 py-2"
                                 @onclick="LoadPage">
                             <i class="bi bi-arrow-clockwise me-1"></i>
                             Refresh
                         </button>
                     </div>
+
                 </div>
 
                 <!-- Teams Table -->
                 <div class="table-responsive">
-                    <table class="table table-dark table-hover
-                        align-middle mb-0">
+                    <table class="table table-dark table-hover align-middle mb-0">
 
                         <thead>
                             <tr>
-                                <th class="text-white-50 small py-3 ps-3">
+                                <th class="py-3 ps-3">
                                     TEAM
                                 </th>
 
-                                <th class="text-white-50 small py-3">
+                                <th class="py-3">
                                     DESCRIPTION
                                 </th>
 
-                                <th class="text-white-50 small py-3">
+                                <th class="py-3">
                                     TEAM ID
                                 </th>
 
-                                <th class="text-white-50 small py-3 text-end pe-3">
+                                <th class="py-3 text-end pe-3">
                                     ACTIONS
                                 </th>
                             </tr>
@@ -221,12 +265,15 @@
                             {
                                 <tr>
                                     <td colspan="4" class="text-center py-5">
-                                        <i class="bi bi-shield text-white-50"
-                                           style="font-size: 2.5rem;"></i>
 
-                                        <h6 class="text-white fw-bold mt-3">
+                                        <div class="rounded-circle bg-success bg-opacity-10 d-flex align-items-center justify-content-center mx-auto mb-3"
+                                             style="width: 76px; height: 76px;">
+                                            <i class="bi bi-shield text-success fs-1"></i>
+                                        </div>
+
+                                        <h5 class="text-white fw-bold mb-2">
                                             No teams found
-                                        </h6>
+                                        </h5>
 
                                         <p class="text-white-50 small mb-3">
                                             @if (string.IsNullOrWhiteSpace(searchTerm))
@@ -245,21 +292,27 @@
 
                                         @if (string.IsNullOrWhiteSpace(searchTerm))
                                         {
-                                            <button type="button"
-                                                    class="btn btn-success btn-sm"
-                                                    @onclick="AddTeam">
-                                                <i class="bi bi-plus-lg me-1"></i>
-                                                Create Team
-                                            </button>
+                                            <AuthorizeView Roles="Admin">
+                                                <Authorized>
+                                                    <button type="button"
+                                                            class="btn btn-success btn-sm px-3 py-2"
+                                                            @onclick="AddTeam">
+                                                        <i class="bi bi-plus-lg me-1"></i>
+                                                        Create Team
+                                                    </button>
+                                                </Authorized>
+                                            </AuthorizeView>
                                         }
                                         else
                                         {
                                             <button type="button"
-                                                    class="btn btn-outline-light btn-sm"
+                                                    class="btn btn-outline-light btn-sm px-3"
                                                     @onclick="ClearSearch">
+                                                <i class="bi bi-x-lg me-1"></i>
                                                 Clear Search
                                             </button>
                                         }
+
                                     </td>
                                 </tr>
                             }
@@ -268,16 +321,14 @@
                                 @foreach (var team in FilteredTeams)
                                 {
                                     <tr>
+
                                         <!-- Team Information -->
                                         <td class="ps-3 py-3">
                                             <div class="d-flex align-items-center gap-3"
                                                  style="min-width: 190px;">
 
-                                                <div class="rounded-3 bg-success bg-opacity-10
-                                                    d-flex align-items-center
-                                                    justify-content-center
-                                                    flex-shrink-0"
-                                                     style="width: 46px; height: 46px;">
+                                                <div class="rounded-3 bg-success bg-opacity-10 d-flex align-items-center justify-content-center flex-shrink-0"
+                                                     style="width: 48px; height: 48px;">
                                                     <i class="bi bi-shield-fill text-success fs-4"></i>
                                                 </div>
 
@@ -290,6 +341,7 @@
                                                         Football Team
                                                     </small>
                                                 </div>
+
                                             </div>
                                         </td>
 
@@ -311,42 +363,49 @@
 
                                         <!-- Team ID -->
                                         <td>
-                                            <span class="font-monospace text-white-50 small">
+                                            <span class="font-monospace text-success bg-success bg-opacity-10 rounded-2 px-2 py-2 small">
                                                 TEAM-@team.Id.ToString("D3")
                                             </span>
                                         </td>
 
-                                        <!-- Always Visible Actions -->
+                                        <!-- Actions -->
                                         <td class="text-end pe-3">
-                                            <div class="d-flex justify-content-end
-                                                align-items-center gap-2">
+                                            <div class="d-flex justify-content-end align-items-center gap-2"
+                                                 style="min-width: 250px;">
 
                                                 <button type="button"
-                                                        class="btn btn-outline-light btn-sm"
+                                                        class="btn btn-outline-light btn-sm px-3"
                                                         title="View team details"
                                                         @onclick="() => ViewTeam(team.Id)">
                                                     <i class="bi bi-eye me-1"></i>
-                                                    <span>View</span>
+                                                    View
                                                 </button>
 
-                                                <button type="button"
-                                                        class="btn btn-outline-warning btn-sm"
-                                                        title="Edit team"
-                                                        @onclick="() => EditTeam(team.Id)">
-                                                    <i class="bi bi-pencil me-1"></i>
-                                                    <span>Edit</span>
-                                                </button>
+                                                <AuthorizeView Roles="Admin">
+                                                    <Authorized>
 
-                                                <button type="button"
-                                                        class="btn btn-outline-danger btn-sm"
-                                                        title="Delete team"
-                                                        @onclick="() => DeleteTeam(team.Id)">
-                                                    <i class="bi bi-trash3 me-1"></i>
-                                                    <span>Delete</span>
-                                                </button>
+                                                        <button type="button"
+                                                                class="btn btn-outline-warning btn-sm px-3"
+                                                                title="Edit team"
+                                                                @onclick="() => EditTeam(team.Id)">
+                                                            <i class="bi bi-pencil me-1"></i>
+                                                            Edit
+                                                        </button>
+
+                                                        <button type="button"
+                                                                class="btn btn-outline-danger btn-sm px-3"
+                                                                title="Delete team"
+                                                                @onclick="() => DeleteTeam(team.Id)">
+                                                            <i class="bi bi-trash3 me-1"></i>
+                                                            Delete
+                                                        </button>
+
+                                                    </Authorized>
+                                                </AuthorizeView>
 
                                             </div>
                                         </td>
+
                                     </tr>
                                 }
                             }
@@ -354,23 +413,28 @@
                     </table>
                 </div>
 
-                <!-- Footer -->
-                <div class="d-flex justify-content-between align-items-center
-                    flex-wrap gap-2 border-top border-secondary pt-3 mt-3">
+                <!-- Directory Footer -->
+                <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 border-top pt-3 mt-3">
 
                     <small class="text-white-50">
-                        Showing @FilteredTeams.Count of @teams.Count teams
+                        <i class="bi bi-list-ul me-1"></i>
+                        Showing
+                        <span class="text-white fw-semibold">@FilteredTeams.Count</span>
+                        of
+                        <span class="text-white fw-semibold">@teams.Count</span>
+                        teams
                     </small>
 
                     @if (!string.IsNullOrWhiteSpace(searchTerm))
                     {
                         <button type="button"
-                                class="btn btn-link btn-sm text-success
-                            text-decoration-none p-0"
+                                class="btn btn-link btn-sm text-success text-decoration-none p-0"
                                 @onclick="ClearSearch">
+                            <i class="bi bi-x-circle me-1"></i>
                             Clear search
                         </button>
                     }
+
                 </div>
             </div>
         </div>
@@ -472,8 +536,28 @@
 
         try
         {
-            var response = await http.DeleteAsync(
+            var authState = await AuthStateProvider.GetAuthenticationStateAsync();
+
+            var token = authState.User.FindFirst("access_token")?.Value;
+
+            if (string.IsNullOrWhiteSpace(token))
+            {
+                await JS.InvokeVoidAsync(
+                    "alert",
+                    "Authentication token not found. Please log in again.");
+
+                return;
+            }
+
+            var request = new HttpRequestMessage(
+                HttpMethod.Delete,
                 $"https://localhost:44374/api/Teams/{teamId}");
+
+            request.Headers.Authorization =
+                new System.Net.Http.Headers.AuthenticationHeaderValue(
+                    "Bearer", token);
+
+            var response = await http.SendAsync(request);
 
             var message = await response.Content.ReadAsStringAsync();
 

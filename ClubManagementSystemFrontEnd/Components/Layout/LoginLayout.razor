@@ -1,0 +1,57 @@
+﻿@inherits LayoutComponentBase
+
+<div class="min-vh-100 d-flex flex-column text-light"
+     style="background: radial-gradient(ellipse at top left, #1b3525 0%, #101510 45%, #0b0f0c 100%);">
+
+    <!-- Header -->
+    <header class="px-4 px-md-5 py-3"
+            style="border-bottom: 1px solid #303b32; background-color: #10151080;">
+
+        <div class="container-fluid d-flex align-items-center justify-content-between">
+
+            <!-- Logo -->
+            <a href="/"
+               class="d-flex align-items-center gap-2 text-decoration-none">
+
+                <div class="rounded-3 d-flex align-items-center justify-content-center"
+                     style="width: 42px; height: 42px; background-color: #183b27;">
+                    <i class="bi bi-trophy-fill fs-4"
+                       style="color: #42d982;"></i>
+                </div>
+
+                <span class="fw-bold fs-5 text-white">
+                    CLUB<span style="color: #42d982;">MANAGER</span>
+                </span>
+            </a>
+
+            <!-- Register link -->
+            <div class="d-flex align-items-center gap-2">
+                <span class="text-secondary small d-none d-sm-inline">
+                    Don't have an account?
+                </span>
+
+                <a href="/register"
+                   class="btn btn-sm px-3 py-2 fw-semibold rounded-3"
+                   style="color: #42d982; border: 1px solid #42d982; background: transparent;">
+                    Register
+                    <i class="bi bi-arrow-up-right ms-1"></i>
+                </a>
+            </div>
+
+        </div>
+    </header>
+
+    <!-- Page Content -->
+    <main class="flex-grow-1 d-flex align-items-center justify-content-center p-3">
+        @Body
+    </main>
+
+    <!-- Footer -->
+    <footer class="text-center py-3"
+            style="border-top: 1px solid #303b32;">
+        <small class="text-secondary">
+            &copy; @DateTime.Now.Year Club Manager. All rights reserved.
+        </small>
+    </footer>
+
+</div>

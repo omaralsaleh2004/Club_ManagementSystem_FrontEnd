@@ -1,0 +1,145 @@
+﻿@page "/login"
+@layout LoginLayout
+@using Microsoft.AspNetCore.Components
+
+<PageTitle>Login | Club Manager</PageTitle>
+
+<div class="container-fluid min-vh-100 d-flex align-items-center justify-content-center py-5"
+     style="background: radial-gradient(ellipse at top left, #1b3525 0%, #101510 45%, #0b0f0c 100%);">
+
+    <div class="w-100" style="max-width: 460px;">
+
+        <!-- Brand -->
+        <div class="text-center mb-4">
+            <div class="d-inline-flex align-items-center justify-content-center rounded-4 mb-3"
+                 style="width: 68px; height: 68px; background-color: #183b27; border: 1px solid #2d6744;">
+                <i class="bi bi-trophy-fill fs-2" style="color: #42d982;"></i>
+            </div>
+
+            <h3 class="fw-bold text-white mb-1">
+                CLUB<span style="color: #42d982;">MANAGER</span>
+            </h3>
+
+            <p class="text-secondary small mb-0">
+                YOUR CLUB. YOUR GAME.
+            </p>
+        </div>
+
+        <!-- Login card -->
+        <div class="rounded-4 p-4 p-md-5 shadow-lg"
+             style="background-color: #171d19; border: 1px solid #303b32;">
+
+            <div class="mb-4">
+                <span class="badge rounded-pill px-3 py-2 mb-3"
+                      style="background-color: #203b2a; color: #75e8a1;">
+                    <i class="bi bi-shield-lock me-2"></i>
+                    MEMBER ACCESS
+                </span>
+
+                <h2 class="text-white fw-bold mb-2">
+                    Welcome back
+                </h2>
+
+                <p class="text-secondary mb-0">
+                    Sign in to manage your club.
+                </p>
+            </div>
+
+            @if (Error == "1")
+            {
+                <div class="alert alert-danger rounded-3 border-0 small">
+                    <i class="bi bi-exclamation-circle me-2"></i>
+                    Login failed. Check your email and password.
+                </div>
+            }
+
+            <form action="/auth/login" method="post">
+
+                <div class="mb-4">
+                    <label for="email"
+                           class="form-label text-light small fw-semibold">
+                        Email address
+                    </label>
+
+                    <div class="input-group">
+                        <span class="input-group-text border-end-0"
+                              style="background-color: #202922; border-color: #364238;">
+                            <i class="bi bi-envelope" style="color: #42d982;"></i>
+                        </span>
+
+                        <input id="email"
+                               type="email"
+                               name="Email"
+                               class="form-control border-start-0 py-3 text-white"
+                               style="background-color: #202922; border-color: #364238;"
+                               placeholder="Enter your email"
+                               autocomplete="email"
+                               required />
+                    </div>
+                </div>
+
+                <div class="mb-4">
+                    <label for="password"
+                           class="form-label text-light small fw-semibold">
+                        Password
+                    </label>
+
+                    <div class="input-group">
+                        <span class="input-group-text border-end-0"
+                              style="background-color: #202922; border-color: #364238;">
+                            <i class="bi bi-lock" style="color: #42d982;"></i>
+                        </span>
+
+                        <input id="password"
+                               type="password"
+                               name="Password"
+                               class="form-control border-start-0 py-3 text-white"
+                               style="background-color: #202922; border-color: #364238;"
+                               placeholder="Enter your password"
+                               autocomplete="current-password"
+                               required />
+                    </div>
+                </div>
+
+                <button type="submit"
+                        class="btn w-100 fw-bold py-3 rounded-3 text-dark"
+                        style="background-color: #42d982; border: none;">
+                    Sign in
+                    <i class="bi bi-arrow-right ms-2"></i>
+                </button>
+
+            </form>
+
+            <div class="text-center mt-4">
+                <span class="text-secondary small">
+                    Don't have an account?
+                </span>
+
+                <a href="/register"
+                   class="text-decoration-none fw-semibold small ms-1"
+                   style="color: #42d982;">
+                    Create account
+                </a>
+            </div>
+        </div>
+
+        <!-- Footer -->
+        <div class="d-flex align-items-center justify-content-center gap-2 mt-4">
+            <i class="bi bi-shield-check" style="color: #42d982;"></i>
+            <span class="text-secondary small">
+                Secure access to your club dashboard
+            </span>
+        </div>
+
+        <p class="text-center text-secondary mt-3 mb-0"
+           style="font-size: 12px;">
+            &copy; @DateTime.Now.Year Club Manager
+        </p>
+
+    </div>
+</div>
+
+@code {
+    [SupplyParameterFromQuery(Name = "error")]
+    public string? Error { get; set; }
+}

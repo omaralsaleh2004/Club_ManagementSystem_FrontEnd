@@ -1,67 +1,99 @@
-﻿```razor
-@page "/matches/create"
+﻿@page "/matches/create"
 @using ClubManagementSystemFrontEnd.Dto
+@using Microsoft.AspNetCore.Authorization
+@using Microsoft.AspNetCore.Components.Authorization
 @using Microsoft.AspNetCore.Components.Forms
+
+@attribute [Authorize(Roles = "Admin,Coach")]
+
 @inject HttpClient http
 @inject NavigationManager navigation
+@inject AuthenticationStateProvider AuthStateProvider
 
-<div class="container py-5">
+<PageTitle>Create Match | Club Management</PageTitle>
+
+<div class="container py-5 match-edit-page">
+
     @if (isLoading)
     {
-        <p>Loading...</p>
+        <div class="card bg-dark border-secondary text-white">
+            <div class="card-body text-center py-5">
+                <div class="spinner-border text-success"></div>
+                <p class="text-secondary mt-3 mb-0">
+                    Loading teams...
+                </p>
+            </div>
+        </div>
     }
     else if (errorMessage != null && teams.Count == 0)
     {
-        <p class="text-danger">@errorMessage</p>
+        <div class="card bg-dark border-secondary text-white">
+            <div class="card-body text-center py-5">
+                <i class="bi bi-exclamation-circle display-4 text-danger"></i>
+                <h4 class="mt-3">Unable to Load Teams</h4>
 
-        <a href="/matches" class="btn btn-outline-light">
-            Back to Matches
-        </a>
+                <p class="text-secondary">@errorMessage</p>
+
+                <a href="/matches" class="btn btn-outline-light mt-2">
+                    <i class="bi bi-arrow-left me-2"></i>
+                    Back to Matches
+                </a>
+            </div>
+        </div>
     }
     else
     {
         <!-- Page Header -->
         <div class="mb-4">
-            <a href="/matches" class="btn btn-outline-light mb-3">
+            <a href="/matches" class="btn btn-outline-light mb-4">
                 <i class="bi bi-arrow-left me-2"></i>
                 Back to Matches
             </a>
 
-            <h2 class="text-white fw-bold mb-1">Create Match</h2>
+            <div class="d-flex align-items-center gap-3 mb-2">
+                <div class="match-edit-icon">
+                    <i class="bi bi-calendar2-plus"></i>
+                </div>
 
-            <p class="text-secondary mb-0">
-                Schedule a new match between two teams.
-            </p>
+                <div>
+                    <h2 class="text-white fw-bold mb-1">Create Match</h2>
+                    <p class="text-secondary mb-0">
+                        Schedule a new match between two teams.
+                    </p>
+                </div>
+            </div>
         </div>
 
         <!-- Form Card -->
-        <div class="card bg-dark text-white border-secondary shadow">
+        <div class="card bg-dark text-white border-secondary shadow match-edit-card">
             <div class="card-body p-4 p-md-5">
 
                 <EditForm Model="@match" OnValidSubmit="@CreateMatchAsync">
                     <DataAnnotationsValidator />
 
-                    <ValidationSummary class="text-danger mb-3" />
+                    <ValidationSummary class="text-danger mb-4" />
 
                     @if (!string.IsNullOrWhiteSpace(errorMessage))
                     {
                         <div class="alert alert-danger">
+                            <i class="bi bi-exclamation-circle me-2"></i>
                             @errorMessage
                         </div>
                     }
 
                     <!-- Teams -->
-                    <h5 class="fw-bold mb-4">
-                        <i class="bi bi-shield me-2"></i>
-                        Teams
-                    </h5>
+                    <div class="match-section-heading">
+                        <i class="bi bi-shield-fill"></i>
+                        <h5 class="fw-bold mb-0">Teams</h5>
+                    </div>
 
                     <div class="row g-4 mb-4">
+
                         <div class="col-12 col-md-6">
                             <label class="form-label">Home Team</label>
 
                             <InputSelect @bind-Value="match.HomeId"
-                                         class="form-select bg-secondary text-white border-secondary">
+                                         class="form-select match-form-control">
                                 <option value="0">Select home team</option>
 
                                 @foreach (var team in teams)
@@ -80,7 +112,7 @@
                             <label class="form-label">Away Team</label>
 
                             <InputSelect @bind-Value="match.AwayId"
-                                         class="form-select bg-secondary text-white border-secondary">
+                                         class="form-select match-form-control">
                                 <option value="0">Select away team</option>
 
                                 @foreach (var team in teams)
@@ -94,61 +126,87 @@
                             <ValidationMessage For="@(() => match.AwayId)"
                                                class="text-danger" />
                         </div>
+
                     </div>
 
-                    @if (match.HomeId != 0 &&
-                         match.HomeId == match.AwayId)
+                    @if (match.HomeId != 0 && match.HomeId == match.AwayId)
                     {
-                        <p class="text-danger">
+                        <div class="alert alert-warning py-2">
+                            <i class="bi bi-exclamation-triangle me-2"></i>
                             Home team and away team must be different.
-                        </p>
+                        </div>
                     }
 
                     <hr class="border-secondary my-4" />
 
                     <!-- Match Information -->
-                    <h5 class="fw-bold mb-4">
-                        <i class="bi bi-calendar-event me-2"></i>
-                        Match Information
-                    </h5>
+                    <div class="match-section-heading">
+                        <i class="bi bi-calendar-event"></i>
+                        <h5 class="fw-bold mb-0">Match Information</h5>
+                    </div>
 
                     <div class="row g-4 mb-4">
+
                         <div class="col-12 col-md-6">
                             <label class="form-label">Match Date and Time</label>
 
                             <InputDate @bind-Value="match.Date"
                                        Type="InputDateType.DateTimeLocal"
-                                       class="form-control bg-secondary text-white border-secondary" />
+                                       class="form-control match-form-control" />
 
                             <ValidationMessage For="@(() => match.Date)"
                                                class="text-danger" />
                         </div>
 
                         <div class="col-12 col-md-6">
-                            <label class="form-label">Location</label>
+                            <label class="form-label">Stadium / Location</label>
 
-                            <InputText @bind-Value="match.Location"
-                                       class="form-control bg-secondary text-white border-secondary"
-                                       placeholder="Enter match location" />
+                            <InputSelect @bind-Value="match.Location"
+                                         class="form-select match-form-control">
+                                <option value="">Select a stadium</option>
+
+                                @foreach (var stadium in stadiums)
+                                {
+                                    <option value="@stadium">
+                                        @stadium
+                                    </option>
+                                }
+                            </InputSelect>
+
+                            <div class="form-text text-secondary mt-2">
+                                <i class="bi bi-geo-alt me-1"></i>
+                                Select a stadium from your teams.
+                            </div>
 
                             <ValidationMessage For="@(() => match.Location)"
                                                class="text-danger" />
                         </div>
+
                     </div>
 
                     <!-- Actions -->
-                    <div class="d-flex justify-content-end gap-2 border-top border-secondary pt-4">
-                        <a href="/matches" class="btn btn-outline-light">
+                    <div class="d-flex flex-column flex-sm-row justify-content-end gap-2 border-top border-secondary pt-4 mt-4">
+
+                        <a href="/matches" class="btn btn-outline-light px-4">
                             Cancel
                         </a>
 
                         <button type="submit"
-                                class="btn btn-success"
+                                class="btn btn-success px-4"
                                 disabled="@isSubmitting">
-                            <i class="bi bi-plus-circle me-2"></i>
 
-                            @(isSubmitting ? "Creating..." : "Create Match")
+                            @if (isSubmitting)
+                            {
+                                <span class="spinner-border spinner-border-sm me-2"></span>
+                                <span>Creating...</span>
+                            }
+                            else
+                            {
+                                <i class="bi bi-plus-circle me-2"></i>
+                                <span>Create Match</span>
+                            }
                         </button>
+
                     </div>
 
                 </EditForm>
@@ -161,6 +219,7 @@
     private CreateMatchDto match = new();
 
     private List<TeamsDto> teams = new();
+    private List<string> stadiums = new();
 
     private bool isLoading = true;
     private bool isSubmitting = false;
@@ -174,10 +233,23 @@
             teams = await http.GetFromJsonAsync<List<TeamsDto>>(
                 "https://localhost:44374/api/Teams"
             ) ?? new();
+
+            // Get unique stadiums from the teams.
+            stadiums = teams
+                .Select(team => team.TeamStadium)
+                .Where(stadium => !string.IsNullOrWhiteSpace(stadium))
+                .Select(stadium => stadium!.Trim())
+                .Distinct(StringComparer.OrdinalIgnoreCase)
+                .OrderBy(stadium => stadium)
+                .ToList();
         }
         catch (HttpRequestException)
         {
             errorMessage = "Unable to load teams. Please try again.";
+        }
+        catch (System.Text.Json.JsonException)
+        {
+            errorMessage = "Unable to read team details.";
         }
         finally
         {
@@ -199,10 +271,26 @@
 
         try
         {
-            var response = await http.PostAsJsonAsync(
-                "https://localhost:44374/api/Matches",
-                match
-            );
+            var authState = await AuthStateProvider.GetAuthenticationStateAsync();
+            var token = authState.User.FindFirst("access_token")?.Value;
+
+            if (string.IsNullOrWhiteSpace(token))
+            {
+                errorMessage = "Authentication token not found. Please log in again.";
+                return;
+            }
+
+            var request = new HttpRequestMessage(
+                HttpMethod.Post,
+                "https://localhost:44374/api/Matches");
+
+            request.Headers.Authorization =
+                new System.Net.Http.Headers.AuthenticationHeaderValue(
+                    "Bearer", token);
+
+            request.Content = JsonContent.Create(match);
+
+            var response = await http.SendAsync(request);
 
             if (response.IsSuccessStatusCode)
             {
@@ -223,4 +311,3 @@
         }
     }
 }
-```

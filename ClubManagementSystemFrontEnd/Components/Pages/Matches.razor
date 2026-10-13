@@ -1,82 +1,131 @@
 ﻿@page "/matches"
 @using ClubManagementSystemFrontEnd.Dto
+@using Microsoft.AspNetCore.Components.Authorization
 @inject HttpClient http
 @inject NavigationManager Navigation
 @inject IJSRuntime JS
+@inject AuthenticationStateProvider AuthStateProvider
 
-<div class="container-fluid py-4">
+<PageTitle>Matches | Club Management</PageTitle>
+
+<div class="container-fluid px-0 text-white matches-page">
+
+    @if (!string.IsNullOrWhiteSpace(errorMessage))
+    {
+        <div class="alert alert-danger matches-alert">
+            <i class="bi bi-exclamation-triangle me-2"></i>
+            @errorMessage
+            <button class="btn btn-outline-danger btn-sm ms-3"
+                    @onclick="RefreshMatches">
+                Retry
+            </button>
+        </div>
+    }
 
     <!-- Page Header -->
-    <div class="d-flex flex-wrap justify-content-between align-items-center mb-4 gap-3">
+    <div class="matches-header d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
         <div>
-            <h2 class="text-white fw-bold mb-1">Matches</h2>
-            <p class="text-secondary mb-0">
-                Manage matches, results, and upcoming fixtures.
+            <div class="matches-breadcrumb mb-2">
+                <span><i class="bi bi-shield-fill me-2"></i>CLUB MANAGEMENT</span>
+                <i class="bi bi-chevron-right"></i>
+                <span class="text-white-50">Matches</span>
+            </div>
+
+            <h2 class="text-white fw-bold mb-2">Matches & Fixtures</h2>
+            <p class="text-white-50 mb-0">
+                Follow your fixtures, review results, and manage every game.
             </p>
         </div>
 
-        <div class="d-flex gap-2">
-            <button class="btn btn-outline-light"
+        <div class="d-flex flex-wrap gap-2">
+            <button class="btn btn-outline-light matches-refresh"
                     @onclick="RefreshMatches">
                 <i class="bi bi-arrow-clockwise me-2"></i>
                 Refresh
             </button>
 
-            <button class="btn btn-success"
-                    @onclick="CreateMatch">
-                <i class="bi bi-plus-circle me-2"></i>
-                Create Match
-            </button>
+            <AuthorizeView Roles="Admin,Coach">
+                <Authorized>
+                    <button class="btn btn-success matches-create"
+                            @onclick="CreateMatch">
+                        <i class="bi bi-plus-lg me-2"></i>
+                        Create Match
+                    </button>
+                </Authorized>
+            </AuthorizeView>
         </div>
     </div>
-
-    @if (!string.IsNullOrWhiteSpace(errorMessage))
-    {
-        <div class="alert alert-danger">
-            @errorMessage
-        </div>
-    }
 
     <!-- Statistics -->
     <div class="row g-3 mb-4">
 
-        <div class="col-md-4">
-            <div class="card bg-dark border-secondary h-100">
-                <div class="card-body">
-                    <p class="text-secondary mb-2">Total Matches</p>
-                    <h3 class="text-white fw-bold mb-0">
-                        @allMatches.Count
-                    </h3>
-                    <i class="bi bi-calendar-event text-success fs-2"></i>
+        <div class="col-12 col-sm-6 col-xl-4">
+            <div class="card matches-stat-card h-100">
+                <div class="card-body p-4">
+                    <div class="d-flex justify-content-between align-items-start">
+                        <div>
+                            <span class="matches-eyebrow">ALL FIXTURES</span>
+                            <h2 class="matches-stat-number mt-3 mb-2">
+                                @allMatches.Count
+                            </h2>
+                            <p class="text-white-50 small mb-0">
+                                Matches in the system
+                            </p>
+                        </div>
+
+                        <div class="matches-stat-icon matches-icon-green">
+                            <i class="bi bi-calendar3"></i>
+                        </div>
+                    </div>
                 </div>
             </div>
         </div>
 
-        <div class="col-md-4">
-            <div class="card bg-dark border-secondary h-100">
-                <div class="card-body">
-                    <p class="text-secondary mb-2">Upcoming Matches</p>
-                    <h3 class="text-white fw-bold mb-0">
-                        @allMatches.Count(m =>
-                            m.Date > DateTime.Now &&
-                            (!m.HomeScore.HasValue ||
-                             !m.AwayScore.HasValue))
-                    </h3>
-                    <i class="bi bi-clock text-warning fs-2"></i>
+        <div class="col-12 col-sm-6 col-xl-4">
+            <div class="card matches-stat-card h-100">
+                <div class="card-body p-4">
+                    <div class="d-flex justify-content-between align-items-start">
+                        <div>
+                            <span class="matches-eyebrow">UPCOMING</span>
+                            <h2 class="matches-stat-number mt-3 mb-2">
+                                @allMatches.Count(m =>
+                                    m.Date > DateTime.Now &&
+                                    (!m.HomeScore.HasValue ||
+                                     !m.AwayScore.HasValue))
+                            </h2>
+                            <p class="text-white-50 small mb-0">
+                                Games yet to be played
+                            </p>
+                        </div>
+
+                        <div class="matches-stat-icon matches-icon-amber">
+                            <i class="bi bi-clock-history"></i>
+                        </div>
+                    </div>
                 </div>
             </div>
         </div>
 
-        <div class="col-md-4">
-            <div class="card bg-dark border-secondary h-100">
-                <div class="card-body">
-                    <p class="text-secondary mb-2">Completed Matches</p>
-                    <h3 class="text-white fw-bold mb-0">
-                        @allMatches.Count(m =>
-                            m.HomeScore.HasValue &&
-                            m.AwayScore.HasValue)
-                    </h3>
-                    <i class="bi bi-trophy text-success fs-2"></i>
+        <div class="col-12 col-sm-6 col-xl-4">
+            <div class="card matches-stat-card h-100">
+                <div class="card-body p-4">
+                    <div class="d-flex justify-content-between align-items-start">
+                        <div>
+                            <span class="matches-eyebrow">COMPLETED</span>
+                            <h2 class="matches-stat-number mt-3 mb-2">
+                                @allMatches.Count(m =>
+                                    m.HomeScore.HasValue &&
+                                    m.AwayScore.HasValue)
+                            </h2>
+                            <p class="text-white-50 small mb-0">
+                                Results recorded
+                            </p>
+                        </div>
+
+                        <div class="matches-stat-icon matches-icon-blue">
+                            <i class="bi bi-trophy"></i>
+                        </div>
+                    </div>
                 </div>
             </div>
         </div>
@@ -84,25 +133,49 @@
     </div>
 
     <!-- Live Matches -->
-    <div class="card bg-dark border-secondary mb-4">
-        <div class="card-header bg-dark border-secondary py-3">
-            <h5 class="text-white mb-0">
-                <span class="badge bg-danger me-2">LIVE</span>
-                Live Matches
-            </h5>
+    <section class="card matches-panel mb-4">
+
+        <div class="card-header matches-panel-header d-flex justify-content-between align-items-center flex-wrap gap-2">
+            <div class="d-flex align-items-center gap-3">
+                <div class="matches-section-icon">
+                    <i class="bi bi-broadcast"></i>
+                </div>
+                <div>
+                    <h5 class="text-white fw-bold mb-1">Live Centre</h5>
+                    <p class="text-white-50 small mb-0">
+                        Matches currently marked as live
+                    </p>
+                </div>
+            </div>
+
+            <span class="matches-live-badge">
+                <span class="matches-live-dot"></span>
+                LIVE
+            </span>
         </div>
 
-        <div class="card-body">
+        <div class="card-body p-4">
+
             @if (isLoadingLiveMatches)
             {
-                <p class="text-secondary mb-0">Loading live matches...</p>
+                <div class="matches-empty-state">
+                    <div class="spinner-border text-success"></div>
+                    <p class="text-white-50 mt-3 mb-0">
+                        Loading live matches...
+                    </p>
+                </div>
             }
             else if (liveMatches.Count == 0)
             {
-                <div class="text-center py-3">
-                    <i class="bi bi-broadcast text-secondary fs-2"></i>
-                    <p class="text-secondary mt-2 mb-0">
-                        No live matches right now.
+                <div class="matches-empty-state">
+                    <div class="matches-empty-icon">
+                        <i class="bi bi-broadcast"></i>
+                    </div>
+                    <h6 class="text-white fw-semibold mt-3 mb-2">
+                        No live matches
+                    </h6>
+                    <p class="text-white-50 small mb-0">
+                        There are no matches listed in the live centre right now.
                     </p>
                 </div>
             }
@@ -111,128 +184,187 @@
                 <div class="row g-3">
                     @foreach (var match in liveMatches)
                     {
-                        <div class="col-md-6 col-xl-4" @key="match.Id">
-                            <div class="card bg-black border-secondary h-100">
-                                <div class="card-body">
+                        <div class="col-12 col-md-6 col-xl-4" @key="match.Id">
+                            <div class="matches-live-card h-100">
 
-                                    <div class="d-flex justify-content-between mb-3">
-                                        <span class="badge bg-danger">
-                                            <i class="bi bi-broadcast me-1"></i>
-                                            LIVE
-                                        </span>
+                                <div class="d-flex justify-content-between align-items-center mb-4">
+                                    <span class="matches-live-badge">
+                                        <span class="matches-live-dot"></span>
+                                        LIVE
+                                    </span>
 
-                                        <small class="text-secondary">
-                                            @match.Date.ToString("dd MMM yyyy")
-                                        </small>
-                                    </div>
+                                    <small class="text-white-50">
+                                        @match.Date.ToString("dd MMM yyyy")
+                                    </small>
+                                </div>
 
-                                    <div class="d-flex justify-content-between align-items-center gap-2">
-                                        <div class="text-white fw-semibold text-center flex-fill">
+                                <div class="matches-scoreboard">
+                                    <div class="matches-team-side">
+                                        <div class="matches-team-crest">
+                                            <i class="bi bi-shield-fill"></i>
+                                        </div>
+                                        <div class="matches-team-name">
                                             @match.HomeTeamName
                                         </div>
-
-                                        <div class="text-success fw-bold fs-4">
-                                            @if (match.HomeScore.HasValue &&
-                                                 match.AwayScore.HasValue)
-                                            {
-                                                @match.HomeScore
-                                                <span> - </span>
-                                                @match.AwayScore
-                                            }
-                                            else
-                                            {
-                                                <span>VS</span>
-                                            }
-                                        </div>
-
-                                        <div class="text-white fw-semibold text-center flex-fill">
-                                            @match.AwayTeamName
-                                        </div>
+                                        <span class="matches-home-label">HOME</span>
                                     </div>
 
-                                    <p class="text-secondary text-center mt-3 mb-3">
-                                        <i class="bi bi-geo-alt me-1"></i>
-                                        @match.Location
-                                    </p>
+                                    <div class="matches-score">
+                                        @if (match.HomeScore.HasValue &&
+                                             match.AwayScore.HasValue)
+                                        {
+                                            <span>@match.HomeScore</span>
+                                            <span class="matches-score-divider">:</span>
+                                            <span>@match.AwayScore</span>
+                                        }
+                                        else
+                                        {
+                                            <span class="matches-vs">VS</span>
+                                        }
+                                    </div>
 
-                                    <button class="btn btn-outline-success btn-sm w-100"
-                                            @onclick="() => ViewMatch(match.Id)">
-                                        View Match
-                                    </button>
-
+                                    <div class="matches-team-side">
+                                        <div class="matches-team-crest">
+                                            <i class="bi bi-shield-fill"></i>
+                                        </div>
+                                        <div class="matches-team-name">
+                                            @match.AwayTeamName
+                                        </div>
+                                        <span class="matches-home-label">AWAY</span>
+                                    </div>
                                 </div>
+
+                                <div class="matches-location">
+                                    <i class="bi bi-geo-alt"></i>
+                                    <span>
+                                        @(string.IsNullOrWhiteSpace(match.Location)
+                                            ? "Location not specified"
+                                            : match.Location)
+                                    </span>
+                                </div>
+
+                                <button class="btn btn-outline-success w-100 mt-3"
+                                        @onclick="() => ViewMatch(match.Id)">
+                                    View Match Details
+                                    <i class="bi bi-arrow-right ms-2"></i>
+                                </button>
+
                             </div>
                         </div>
                     }
                 </div>
             }
+
         </div>
-    </div>
+    </section>
 
     <!-- Next Fixture -->
     @if (nextFixture is not null)
     {
-        <div class="card bg-dark border-success mb-4">
-            <div class="card-body p-4">
+        <section class="matches-next-fixture mb-4">
 
-                <span class="badge bg-success mb-3">
+            <div class="matches-fixture-topline">
+                <span class="matches-fixture-label">
                     <i class="bi bi-calendar-event me-2"></i>
-                    Next Fixture
+                    NEXT FIXTURE
                 </span>
+                <span class="text-white-50 small">
+                    Upcoming game
+                </span>
+            </div>
 
-                <div class="d-flex flex-wrap justify-content-between align-items-center gap-3">
-                    <div>
-                        <h5 class="text-white fw-bold mb-2">
-                            @nextFixture.HomeTeamName
-                            <span class="text-success mx-2">VS</span>
-                            @nextFixture.AwayTeamName
-                        </h5>
+            <div class="matches-next-content">
 
-                        <p class="text-secondary mb-2">
-                            <i class="bi bi-geo-alt me-2"></i>
-                            @nextFixture.Location
-                        </p>
-
-                        <p class="text-secondary mb-0">
-                            <i class="bi bi-clock me-2"></i>
-                            @nextFixture.Date.ToString("dd MMM yyyy, hh:mm tt")
-                        </p>
+                <div class="matches-next-team">
+                    <div class="matches-next-crest">
+                        <i class="bi bi-shield-fill"></i>
                     </div>
+                    <h5>@nextFixture.HomeTeamName</h5>
+                    <span>HOME</span>
+                </div>
 
-                    <button class="btn btn-outline-success"
-                            @onclick="() => ViewMatch(nextFixture.Id)">
-                        View Match
-                        <i class="bi bi-arrow-right ms-2"></i>
-                    </button>
+                <div class="matches-next-middle">
+                    <div class="matches-next-vs">VS</div>
+                    <div class="matches-next-date">
+                        <i class="bi bi-calendar3 me-1"></i>
+                        @nextFixture.Date.ToString("dd MMM yyyy")
+                    </div>
+                    <div class="matches-next-time">
+                        <i class="bi bi-clock me-1"></i>
+                        @nextFixture.Date.ToString("hh:mm tt")
+                    </div>
+                </div>
+
+                <div class="matches-next-team">
+                    <div class="matches-next-crest">
+                        <i class="bi bi-shield-fill"></i>
+                    </div>
+                    <h5>@nextFixture.AwayTeamName</h5>
+                    <span>AWAY</span>
                 </div>
 
             </div>
-        </div>
+
+            <div class="matches-next-footer">
+                <div class="matches-location">
+                    <i class="bi bi-geo-alt"></i>
+                    <span>
+                        @(string.IsNullOrWhiteSpace(nextFixture.Location)
+                            ? "Location not specified"
+                            : nextFixture.Location)
+                    </span>
+                </div>
+
+                <button class="btn btn-success"
+                        @onclick="() => ViewMatch(nextFixture.Id)">
+                    Match Details
+                    <i class="bi bi-arrow-right ms-2"></i>
+                </button>
+            </div>
+
+        </section>
     }
 
     <!-- Search and Filters -->
-    <div class="card bg-dark border-secondary mb-4">
-        <div class="card-body">
+    <section class="card matches-panel mb-4">
+        <div class="card-body p-4">
+            <div class="d-flex align-items-center gap-3 mb-4">
+                <div class="matches-section-icon">
+                    <i class="bi bi-sliders"></i>
+                </div>
+                <div>
+                    <h5 class="text-white fw-bold mb-1">
+                        Find a Match
+                    </h5>
+                    <p class="text-white-50 small mb-0">
+                        Search fixtures and filter match results.
+                    </p>
+                </div>
+            </div>
+
             <div class="row g-3">
 
-                <div class="col-md-6">
-                    <label class="form-label text-white">
-                        Search Matches
+                <div class="col-12 col-lg-6">
+                    <label class="form-label matches-form-label">
+                        SEARCH
                     </label>
-
-                    <input class="form-control bg-black text-white border-secondary"
-                           placeholder="Search team or location..."
-                           @bind="searchTerm"
-                           @bind:event="oninput"
-                           @bind:after="LoadMatchesAsync" />
+                    <div class="input-group matches-input-group">
+                        <span class="input-group-text">
+                            <i class="bi bi-search"></i>
+                        </span>
+                        <input class="form-control"
+                               placeholder="Team name or location..."
+                               @bind="searchTerm"
+                               @bind:event="oninput"
+                               @bind:after="LoadMatchesAsync" />
+                    </div>
                 </div>
 
-                <div class="col-md-3">
-                    <label class="form-label text-white">
-                        Match Status
+                <div class="col-6 col-lg-3">
+                    <label class="form-label matches-form-label">
+                        MATCH STATUS
                     </label>
-
-                    <select class="form-select bg-black text-white border-secondary"
+                    <select class="form-select"
                             @bind="selectedStatus"
                             @bind:after="LoadMatchesAsync">
                         <option value="All">All Matches</option>
@@ -242,12 +374,11 @@
                     </select>
                 </div>
 
-                <div class="col-md-3">
-                    <label class="form-label text-white">
-                        Sort By
+                <div class="col-6 col-lg-3">
+                    <label class="form-label matches-form-label">
+                        SORT FIXTURES
                     </label>
-
-                    <select class="form-select bg-black text-white border-secondary"
+                    <select class="form-select"
                             @bind="sortOrder"
                             @bind:after="LoadMatchesAsync">
                         <option value="Newest">Newest First</option>
@@ -257,49 +388,69 @@
 
             </div>
         </div>
-    </div>
+    </section>
 
     <!-- All Matches -->
-    <div class="card bg-dark border-secondary">
-        <div class="card-header bg-dark border-secondary py-3">
-            <h5 class="text-white mb-0">
-                <i class="bi bi-list-ul text-success me-2"></i>
-                All Matches
-            </h5>
+    <section class="card matches-panel">
+
+        <div class="card-header matches-panel-header d-flex justify-content-between align-items-center flex-wrap gap-3">
+            <div class="d-flex align-items-center gap-3">
+                <div class="matches-section-icon">
+                    <i class="bi bi-calendar2-week"></i>
+                </div>
+                <div>
+                    <h5 class="text-white fw-bold mb-1">
+                        Fixtures & Results
+                    </h5>
+                    <p class="text-white-50 small mb-0">
+                        Browse match schedules, scores, and details.
+                    </p>
+                </div>
+            </div>
+
+            <span class="matches-count">
+                @matches.Count @(matches.Count == 1 ? "MATCH" : "MATCHES")
+            </span>
         </div>
 
         <div class="card-body p-0">
 
             @if (isLoading)
             {
-                <div class="text-center py-5">
+                <div class="matches-empty-state">
                     <div class="spinner-border text-success"></div>
-                    <p class="text-secondary mt-3">Loading matches...</p>
+                    <p class="text-white-50 mt-3 mb-0">
+                        Loading fixtures and results...
+                    </p>
                 </div>
             }
             else if (!matches.Any())
             {
-                <div class="text-center py-5">
-                    <i class="bi bi-calendar-x text-secondary fs-1"></i>
-                    <h5 class="text-white mt-3">No matches found</h5>
-                    <p class="text-secondary">
-                        Try changing your search or filters.
+                <div class="matches-empty-state">
+                    <div class="matches-empty-icon">
+                        <i class="bi bi-calendar-x"></i>
+                    </div>
+                    <h5 class="text-white fw-bold mt-3 mb-2">
+                        No matches found
+                    </h5>
+                    <p class="text-white-50 small mb-0">
+                        Try changing your search term or filters.
                     </p>
                 </div>
             }
             else
             {
-                <div class="table-responsive">
-                    <table class="table table-dark table-hover align-middle mb-0">
+                <div class="table-responsive matches-table-wrap">
+                    <table class="table table-dark table-hover align-middle mb-0 matches-table">
+
                         <thead>
                             <tr>
-                                <th class="ps-3">Home Team</th>
-                                <th class="text-center">Score</th>
-                                <th>Away Team</th>
-                                <th class="text-center">Date</th>
-                                <th>Location</th>
-                                <th class="text-center">Status</th>
-                                <th class="text-center">Actions</th>
+                                <th class="ps-4">FIXTURE</th>
+                                <th class="text-center">RESULT</th>
+                                <th class="text-center">DATE & TIME</th>
+                                <th>VENUE</th>
+                                <th class="text-center">STATUS</th>
+                                <th class="text-end pe-4">ACTIONS</th>
                             </tr>
                         </thead>
 
@@ -307,98 +458,154 @@
                             @foreach (var match in matches)
                             {
                                 <tr @key="match.Id">
-                                    <td class="ps-3 fw-semibold">
-                                        @match.HomeTeamName
+
+                                    <!-- Fixture -->
+                                    <td class="ps-4">
+                                        <div class="matches-fixture-cell">
+
+                                            <div class="matches-fixture-team">
+                                                <span class="matches-mini-crest">
+                                                    <i class="bi bi-shield-fill"></i>
+                                                </span>
+                                                <span class="matches-table-team-name">
+                                                    @match.HomeTeamName
+                                                </span>
+                                                <span class="matches-home-tag">H</span>
+                                            </div>
+
+                                            <div class="matches-fixture-team">
+                                                <span class="matches-mini-crest">
+                                                    <i class="bi bi-shield-fill"></i>
+                                                </span>
+                                                <span class="matches-table-team-name">
+                                                    @match.AwayTeamName
+                                                </span>
+                                                <span class="matches-home-tag matches-away-tag">A</span>
+                                            </div>
+
+                                        </div>
                                     </td>
 
+                                    <!-- Score -->
                                     <td class="text-center">
                                         @if (match.HomeScore.HasValue &&
                                              match.AwayScore.HasValue)
                                         {
-                                            <span class="badge bg-success fs-6">
-                                                @match.HomeScore - @match.AwayScore
+                                            <span class="matches-result-score">
+                                                @match.HomeScore
+                                                <span>:</span>
+                                                @match.AwayScore
                                             </span>
                                         }
                                         else
                                         {
-                                            <span class="text-secondary">VS</span>
+                                            <span class="matches-upcoming-score">
+                                                VS
+                                            </span>
                                         }
                                     </td>
 
-                                    <td class="fw-semibold">
-                                        @match.AwayTeamName
-                                    </td>
-
+                                    <!-- Date -->
                                     <td class="text-center">
-                                        <div class="text-white">
+                                        <div class="matches-date-main">
                                             @match.Date.ToString("dd MMM yyyy")
                                         </div>
-                                        <small class="text-secondary">
+                                        <div class="matches-date-time">
                                             @match.Date.ToString("hh:mm tt")
-                                        </small>
+                                        </div>
                                     </td>
 
+                                    <!-- Venue -->
                                     <td>
-                                        <i class="bi bi-geo-alt text-success me-1"></i>
-                                        @(string.IsNullOrWhiteSpace(match.Location)
-                                            ? "Not specified"
-                                            : match.Location)
+                                        <div class="matches-venue">
+                                            <i class="bi bi-geo-alt"></i>
+                                            <span>
+                                                @(string.IsNullOrWhiteSpace(match.Location)
+                                                    ? "Not specified"
+                                                    : match.Location)
+                                            </span>
+                                        </div>
                                     </td>
 
+                                    <!-- Status -->
                                     <td class="text-center">
                                         @if (match.HomeScore.HasValue &&
                                              match.AwayScore.HasValue)
                                         {
-                                            <span class="badge bg-success bg-opacity-25 text-success">
+                                            <span class="matches-status matches-status-completed">
+                                                <span class="matches-status-dot"></span>
                                                 Completed
                                             </span>
                                         }
                                         else if (match.Date > DateTime.Now)
                                         {
-                                            <span class="badge bg-warning bg-opacity-25 text-warning">
+                                            <span class="matches-status matches-status-upcoming">
+                                                <span class="matches-status-dot"></span>
                                                 Upcoming
                                             </span>
                                         }
                                         else
                                         {
-                                            <span class="badge bg-secondary">
+                                            <span class="matches-status matches-status-pending">
+                                                <span class="matches-status-dot"></span>
                                                 Pending
                                             </span>
                                         }
                                     </td>
 
-                                    <td class="text-center">
-                                        <div class="d-flex flex-wrap justify-content-center gap-2">
+                                    <!-- Actions -->
+                                    <td class="text-end pe-4">
+                                        <div class="matches-actions">
 
-                                            <button class="btn btn-info btn-sm text-dark"
+                                            <button class="btn matches-action-view"
+                                                    title="View match"
                                                     @onclick="() => ViewMatch(match.Id)">
-                                                <i class="bi bi-eye me-1"></i>
-                                                View
+                                                <i class="bi bi-eye"></i>
+                                                <span>View</span>
                                             </button>
 
-                                            <button class="btn btn-warning btn-sm text-dark"
+                                            <button class="btn matches-action-edit"
+                                                    title="Edit match"
                                                     @onclick="() => EditMatch(match.Id)">
-                                                <i class="bi bi-pencil-square me-1"></i>
-                                                Edit
+                                                <i class="bi bi-pencil-square"></i>
+                                                <span>Edit</span>
                                             </button>
 
-                                            <button class="btn btn-danger btn-sm"
+                                            <button class="btn matches-action-delete"
+                                                    title="Delete match"
                                                     @onclick="() => DeleteMatch(match.Id)">
-                                                <i class="bi bi-trash me-1"></i>
-                                                Delete
+                                                <i class="bi bi-trash3"></i>
+                                                <span>Delete</span>
                                             </button>
 
                                         </div>
                                     </td>
+
                                 </tr>
                             }
                         </tbody>
+
                     </table>
                 </div>
             }
 
         </div>
-    </div>
+
+        @if (!isLoading && matches.Any())
+        {
+            <div class="matches-table-footer">
+                <span>
+                    Showing <strong>@matches.Count</strong>
+                    @(matches.Count == 1 ? "match" : "matches")
+                </span>
+                <span>
+                    <i class="bi bi-check-circle me-1"></i>
+                    Fixtures up to date
+                </span>
+            </div>
+        }
+
+    </section>
 
 </div>
 
@@ -530,8 +737,26 @@
 
         try
         {
-            var response = await http.DeleteAsync(
-                $"https://localhost:44374/api/Matches/{id}");
+            var authState = await AuthStateProvider.GetAuthenticationStateAsync();
+
+            var token = authState.User.FindFirst("access_token")?.Value;
+
+            if (string.IsNullOrWhiteSpace(token))
+            {
+                await JS.InvokeVoidAsync(
+                "alert",
+                "Authentication token not found. Please log in again.");
+
+                return;
+            }
+
+            var request = new HttpRequestMessage(HttpMethod.Delete, $"https://localhost:44374/api/Matches/{id}");
+
+            request.Headers.Authorization =
+                    new System.Net.Http.Headers.AuthenticationHeaderValue("Bearer", token);
+
+
+            var response = await http.SendAsync(request);
 
             if (response.IsSuccessStatusCode)
             {
@@ -546,7 +771,7 @@
             {
                 await JS.InvokeVoidAsync(
                     "alert",
-                    "Failed to delete the match.");
+                    "Failed to delete the match. ");
             }
         }
         catch (HttpRequestException)

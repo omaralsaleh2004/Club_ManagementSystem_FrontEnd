@@ -2,142 +2,294 @@
 @using ClubManagementSystemFrontEnd.Dto
 @inject HttpClient http
 
-<PageTitle>Team Details</PageTitle>
+<PageTitle>Team Details | Club Management</PageTitle>
 
-<div class="container-fluid px-0">
+<div class="container-fluid px-0 text-white">
+
     @if (isLoading)
     {
-        <p>Loading....</p>
+        <div class="card bg-dark border-secondary rounded-4">
+            <div class="card-body text-center py-5">
+                <div class="spinner-border text-success mb-3" role="status"></div>
+                <p class="text-secondary mb-0">Loading team details...</p>
+            </div>
+        </div>
     }
     else if (errorMessage != null)
     {
-        <p>@errorMessage</p>
-    }
+        <div class="card bg-dark border-danger rounded-4">
+            <div class="card-body text-center py-5">
+                <i class="bi bi-exclamation-circle text-danger fs-1"></i>
+                <h5 class="fw-bold mt-3">Unable to Load Team</h5>
+                <p class="text-secondary mb-4">@errorMessage</p>
 
-    else
+                <a href="/teams" class="btn btn-outline-light">
+                    <i class="bi bi-arrow-left me-2"></i>
+                    Back to Teams
+                </a>
+            </div>
+        </div>
+    }
+    else if (teamDetails != null)
     {
-        <!-- Header -->
+        <!-- Page Header -->
         <div class="d-flex justify-content-between align-items-center flex-wrap gap-3 mb-4">
             <div>
+                <div class="d-flex align-items-center gap-2 mb-2">
+                    <i class="bi bi-shield-shaded text-success fs-4"></i>
+                    <span class="text-success fw-semibold small text-uppercase">
+                        Club Management
+                    </span>
+                </div>
+
                 <h1 class="fw-bold mb-2">Team Details</h1>
+
                 <p class="text-secondary mb-0">
-                    View team information and its members.
+                    View team information, squad members, and player details.
                 </p>
             </div>
 
-            <a href="/teams" class="btn btn-outline-light">
+            <a href="/teams" class="btn btn-outline-light px-3 py-2">
+                <i class="bi bi-arrow-left me-2"></i>
                 Back to Teams
             </a>
         </div>
 
-        <!-- Team Information -->
-        <div class="card bg-dark text-white border-secondary mb-4">
-            <div class="card-body p-4">
+        <!-- Team Hero Card -->
+        <div class="card bg-dark border-secondary rounded-4 overflow-hidden mb-4">
+            <div class="card-body p-4 p-lg-5">
 
-                <div class="d-flex align-items-center gap-3 mb-4">
-                    <div class="bg-success bg-opacity-25 text-success
-                        rounded-3 p-3 fs-3 fw-bold">
-                        FC
+                <div class="d-flex align-items-center flex-wrap gap-4">
+
+                    <div class="team-details-logo rounded-4 d-flex align-items-center justify-content-center">
+                        <i class="bi bi-shield-fill text-success"></i>
                     </div>
 
-                    <div>
-                        <h3 class="fw-bold mb-1">@teamDetails.TeamName</h3>
-                        <p class="text-secondary mb-0">Team #@teamDetails.Id</p>
+                    <div class="flex-grow-1">
+                        <div class="d-flex flex-wrap align-items-center gap-2 mb-2">
+                            <span class="badge bg-success bg-opacity-25 text-success px-3 py-2">
+                                <i class="bi bi-check-circle me-1"></i>
+                                Team Profile
+                            </span>
+
+                            <span class="badge bg-secondary bg-opacity-25 text-secondary px-3 py-2">
+                                ID: @teamDetails.Id
+                            </span>
+                        </div>
+
+                        <h2 class="fw-bold mb-2">@teamDetails.TeamName</h2>
+
+                        <p class="text-secondary mb-0">
+                            <i class="bi bi-people me-2"></i>
+                            @teamDetails.Members.Count() squad members
+                        </p>
                     </div>
+
+                    <div class="team-member-summary rounded-4 p-3 text-center">
+                        <i class="bi bi-people-fill text-success fs-3"></i>
+                        <h3 class="fw-bold mt-2 mb-1">@teamDetails.Members.Count()</h3>
+                        <span class="text-secondary small">Members</span>
+                    </div>
+
                 </div>
 
-                <hr class="border-secondary" />
+                <hr class="border-secondary my-4" />
 
+                <!-- Team Information -->
                 <div class="row g-4">
+
                     <div class="col-md-6">
-                        <p class="text-secondary mb-1">Team ID</p>
-                        <h6>@teamDetails.Id</h6>
+                        <div class="team-info-item h-100 rounded-3 p-3">
+                            <div class="d-flex align-items-center gap-3">
+                                <div class="team-info-icon rounded-3">
+                                    <i class="bi bi-hash text-success"></i>
+                                </div>
+
+                                <div>
+                                    <p class="text-secondary small mb-1">Team ID</p>
+                                    <h6 class="fw-bold mb-0">@teamDetails.Id</h6>
+                                </div>
+                            </div>
+                        </div>
                     </div>
 
                     <div class="col-md-6">
-                        <p class="text-secondary mb-1">Team Name</p>
-                        <h6>@teamDetails.TeamName</h6>
+                        <div class="team-info-item h-100 rounded-3 p-3">
+                            <div class="d-flex align-items-center gap-3">
+                                <div class="team-info-icon rounded-3">
+                                    <i class="bi bi-shield-check text-success"></i>
+                                </div>
+
+                                <div>
+                                    <p class="text-secondary small mb-1">Team Name</p>
+                                    <h6 class="fw-bold mb-0">@teamDetails.TeamName</h6>
+                                </div>
+                            </div>
+                        </div>
                     </div>
 
                     <div class="col-12">
-                        <p class="text-secondary mb-1">Description</p>
-                        <p class="mb-0">@teamDetails.Description</p>
-                    </div>
-                </div>
+                        <div class="team-info-item rounded-3 p-3">
+                            <div class="d-flex align-items-start gap-3">
+                                <div class="team-info-icon rounded-3">
+                                    <i class="bi bi-card-text text-success"></i>
+                                </div>
 
+                                <div class="flex-grow-1">
+                                    <p class="text-secondary small mb-2">Team Description</p>
+
+                                    @if (string.IsNullOrWhiteSpace(teamDetails.Description))
+                                    {
+                                        <p class="text-secondary mb-0">
+                                            No description has been added for this team yet.
+                                        </p>
+                                    }
+                                    else
+                                    {
+                                        <p class="mb-0 team-description">
+                                            @teamDetails.Description
+                                        </p>
+                                    }
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                </div>
             </div>
         </div>
 
         <!-- Team Members -->
-        <div class="card bg-dark text-white border-secondary">
+        <div class="card bg-dark border-secondary rounded-4 overflow-hidden">
 
-            <div class="card-header bg-transparent border-secondary py-3">
-                <div class="d-flex justify-content-between align-items-center">
-                    <h5 class="fw-bold mb-0">Team Members</h5>
+            <div class="card-header bg-transparent border-secondary p-4">
+                <div class="d-flex justify-content-between align-items-center flex-wrap gap-3">
 
-                    <span class="badge bg-success">@teamDetails.Members.Count() Members</span>
+                    <div class="d-flex align-items-center gap-3">
+                        <div class="team-info-icon rounded-3">
+                            <i class="bi bi-people-fill text-success"></i>
+                        </div>
+
+                        <div>
+                            <h5 class="fw-bold mb-1">Team Members</h5>
+                            <p class="text-secondary small mb-0">
+                                Players currently assigned to this team
+                            </p>
+                        </div>
+                    </div>
+
+                    <span class="badge bg-success bg-opacity-25 text-success px-3 py-2">
+                        @teamDetails.Members.Count() Members
+                    </span>
+
                 </div>
             </div>
 
-            <div class="card-body">
+            <div class="card-body p-0">
 
-                <div class="table-responsive">
+                @if (!teamDetails.Members.Any())
+                {
+                    <div class="text-center py-5 px-3">
+                        <i class="bi bi-person-x text-secondary fs-1"></i>
+                        <h6 class="fw-bold mt-3">No Team Members Yet</h6>
+                        <p class="text-secondary small mb-0">
+                            There are currently no players assigned to this team.
+                        </p>
+                    </div>
+                }
+                else
+                {
+                    <div class="table-responsive">
+                        <table class="table table-dark table-hover align-middle mb-0 team-members-table">
 
-                    <table class="table table-dark table-hover align-middle mb-0">
-
-                        <thead>
-                            <tr class="text-secondary">
-                                <th class="py-3">MEMBER</th>
-                                <th>POSITION</th>
-                                <th>JERSEY NUMBER</th>
-                            </tr>
-                        </thead>
-
-                        <tbody>
-                            @foreach (var member in teamDetails.Members)
-                            {
+                            <thead>
                                 <tr>
-                                    <td class="py-3">
-                                        <div class="d-flex align-items-center gap-3">
-                                            <div class="bg-success bg-opacity-25
-                                                text-success rounded-circle p-2 fw-bold">
-                                                OM
-                                            </div>
-                                            <span>@member.Username</span>
-                                        </div>
-                                    </td>
-                                    @if (@member.PlayerPosition == null)
-                                    {
-                                        <td>Player havant assigned Position Yet!</td>
-                                    }
-                                    else
-                                    {
-                                        <td>@member.PlayerPosition</td>
-                                    }
-                                    @if (@member.JerseyNumber == null)
-                                    {
-                                        <td>Player havant assigned Number Yet!</td>
-                                    }
-                                    else
-                                    {
-                                        <td>@member.JerseyNumber</td>
-                                    }
+                                    <th class="ps-4 py-3">PLAYER</th>
+                                    <th class="py-3">POSITION</th>
+                                    <th class="py-3">JERSEY NUMBER</th>
                                 </tr>
-                            }
-                        </tbody>
+                            </thead>
 
-                    </table>
+                            <tbody>
+                                @foreach (var member in teamDetails.Members)
+                                {
+                                    <tr>
+                                        <td class="ps-4 py-3">
+                                            <div class="d-flex align-items-center gap-3">
 
-                </div>
+                                                <div class="player-avatar rounded-3 d-flex align-items-center justify-content-center">
+                                                    <i class="bi bi-person-fill"></i>
+                                                </div>
+
+                                                <div>
+                                                    <div class="fw-semibold">
+                                                        @member.Username
+                                                    </div>
+
+                                                    <small class="text-secondary">
+                                                        Team Player
+                                                    </small>
+                                                </div>
+
+                                            </div>
+                                        </td>
+
+                                        <td class="py-3">
+                                            @if (member.PlayerPosition == null)
+                                            {
+                                                <span class="badge bg-secondary bg-opacity-25 text-secondary px-3 py-2">
+                                                    <i class="bi bi-dash-circle me-1"></i>
+                                                    Not Assigned
+                                                </span>
+                                            }
+                                            else
+                                            {
+                                                <span class="badge bg-success bg-opacity-25 text-success px-3 py-2">
+                                                    @member.PlayerPosition
+                                                </span>
+                                            }
+                                        </td>
+
+                                        <td class="py-3">
+                                            @if (member.JerseyNumber == null)
+                                            {
+                                                <span class="text-secondary small">
+                                                    Not assigned
+                                                </span>
+                                            }
+                                            else
+                                            {
+                                                <span class="jersey-number d-inline-flex align-items-center justify-content-center rounded-3">
+                                                    @member.JerseyNumber
+                                                </span>
+                                            }
+                                        </td>
+                                    </tr>
+                                }
+                            </tbody>
+
+                        </table>
+                    </div>
+                }
 
             </div>
+
+            <div class="card-footer bg-transparent border-secondary px-4 py-3">
+                <div class="d-flex align-items-center gap-2 text-secondary small">
+                    <i class="bi bi-info-circle text-success"></i>
+                    Player positions and jersey numbers reflect the current profile information.
+                </div>
+            </div>
+
         </div>
     }
+
 </div>
 
 @code {
     [Parameter]
     public int id { get; set; }
+
     private TeamDetailsDto? teamDetails;
 
     private bool isLoading = true;
@@ -146,25 +298,26 @@
 
     protected override async Task OnParametersSetAsync()
     {
+        isLoading = true;
+        errorMessage = null;
+
         try
         {
-            teamDetails = await http.GetFromJsonAsync<TeamDetailsDto>($"https://localhost:44374/api/Teams/{id}/details");
+            teamDetails = await http.GetFromJsonAsync<TeamDetailsDto>(
+                $"https://localhost:44374/api/Teams/{id}/details");
 
             if (teamDetails == null)
             {
                 errorMessage = "Team not found.";
             }
         }
-
         catch (HttpRequestException)
         {
             errorMessage = "Unable to load teams. Please try again.";
         }
-
         finally
         {
             isLoading = false;
         }
     }
-
 }

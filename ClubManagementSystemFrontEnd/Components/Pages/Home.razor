@@ -1,72 +1,206 @@
 ﻿@page "/"
 @using ClubManagementSystemFrontEnd.Dto
+@using Microsoft.AspNetCore.Authorization
 @inject HttpClient http
 
-<PageTitle>Dashboard</PageTitle>
+<PageTitle>Dashboard | Club Management</PageTitle>
 
-<h1>Dashboard</h1>
-<p class="text-secondary">
-    Welcome to your Club Management System.
-</p>
-@if (isLoading)
-{
-    <p>Loadings teams...</p>
-}
+<div class="dashboard-page">
 
-else if (errorMessage != null)
-{
-    <p class="text-danger">@errorMessage</p>
-}
-else
-{
-    <div class="row g-3 mt-3">
-
-        <div class="col-md-4">
-            <div class="card bg-secondary text-light">
-                <div class="card-body">
-                    <h5>Total Teams</h5>
-                    <h2>@stats.TeamsCount</h2>
-                </div>
+    <!-- Header -->
+    <div class="dashboard-header mb-4">
+        <div>
+            <div class="dashboard-eyebrow mb-2">
+                <i class="bi bi-speedometer2 me-2"></i>
+                CLUB MANAGEMENT SYSTEM
             </div>
-        </div>
 
-        <div class="col-md-4">
-            <div class="card bg-secondary text-light">
-                <div class="card-body">
-                    <h5>Total Players</h5>
-                    <h2>@stats.PlayersCount</h2>
-                </div>
-            </div>
-        </div>
+            <h1 class="text-white fw-bold mb-2">Dashboard</h1>
 
-        <div class="col-md-4">
-            <div class="card bg-secondary text-light">
-                <div class="card-body">
-                    <h5>Total Matches</h5>
-                    <h2>@stats.MatchesCount</h2>
-                </div>
-            </div>
+            <p class="text-secondary mb-0">
+                Welcome back! Here's an overview of your club.
+            </p>
         </div>
-
     </div>
-}
+
+    @if (isLoading)
+    {
+        <div class="dashboard-loading">
+            <div class="spinner-border text-success" role="status"></div>
+            <p class="text-secondary mt-3 mb-0">
+                Loading dashboard statistics...
+            </p>
+        </div>
+    }
+    else if (errorMessage != null)
+    {
+        <div class="alert alert-danger">
+            <i class="bi bi-exclamation-circle me-2"></i>
+            @errorMessage
+        </div>
+    }
+    else
+    {
+        <!-- Statistics -->
+        <div class="row g-4 mt-1">
+
+            <!-- Teams -->
+            <div class="col-12 col-md-6 col-xl-4">
+                <a href="/teams"
+                   class="dashboard-stat-link"
+                   aria-label="View all teams">
+
+                    <div class="dashboard-stat-card h-100">
+                        <div class="d-flex justify-content-between
+                            align-items-start">
+
+                            <div>
+                                <p class="dashboard-stat-label mb-2">
+                                    Total Teams
+                                </p>
+
+                                <h2 class="dashboard-stat-number mb-0">
+                                    @stats.TeamsCount
+                                </h2>
+                            </div>
+
+                            <div class="dashboard-stat-icon teams-icon">
+                                <i class="bi bi-shield-fill"></i>
+                            </div>
+                        </div>
+
+                        <div class="dashboard-stat-footer">
+                            <span>Manage your teams</span>
+                            <i class="bi bi-arrow-up-right"></i>
+                        </div>
+                    </div>
+                </a>
+            </div>
+
+            <!-- Players -->
+            <div class="col-12 col-md-6 col-xl-4">
+                <a href="/players"
+                   class="dashboard-stat-link"
+                   aria-label="View all players">
+
+                    <div class="dashboard-stat-card h-100">
+                        <div class="d-flex justify-content-between
+                            align-items-start">
+
+                            <div>
+                                <p class="dashboard-stat-label mb-2">
+                                    Total Players
+                                </p>
+
+                                <h2 class="dashboard-stat-number mb-0">
+                                    @stats.PlayersCount
+                                </h2>
+                            </div>
+
+                            <div class="dashboard-stat-icon players-icon">
+                                <i class="bi bi-people-fill"></i>
+                            </div>
+                        </div>
+
+                        <div class="dashboard-stat-footer">
+                            <span>View your players</span>
+                            <i class="bi bi-arrow-up-right"></i>
+                        </div>
+                    </div>
+                </a>
+            </div>
+
+            <!-- Matches -->
+            <div class="col-12 col-md-6 col-xl-4">
+                <a href="/matches"
+                   class="dashboard-stat-link"
+                   aria-label="View all matches">
+
+                    <div class="dashboard-stat-card h-100">
+                        <div class="d-flex justify-content-between
+                            align-items-start">
+
+                            <div>
+                                <p class="dashboard-stat-label mb-2">
+                                    Total Matches
+                                </p>
+
+                                <h2 class="dashboard-stat-number mb-0">
+                                    @stats.MatchesCount
+                                </h2>
+                            </div>
+
+                            <div class="dashboard-stat-icon matches-icon">
+                                <i class="bi bi-calendar-event-fill"></i>
+                            </div>
+                        </div>
+
+                        <div class="dashboard-stat-footer">
+                            <span>View match schedule</span>
+                            <i class="bi bi-arrow-up-right"></i>
+                        </div>
+                    </div>
+                </a>
+            </div>
+
+        </div>
+
+        <!-- Quick Access -->
+        <div class="dashboard-section mt-5">
+            <h5 class="text-white fw-bold mb-1">Quick Access</h5>
+
+            <p class="text-secondary small mb-4">
+                Navigate directly to a section of your club.
+            </p>
+
+            <div class="row g-3">
+
+                <div class="col-12 col-md-4">
+                    <a href="/teams" class="dashboard-quick-link">
+                        <i class="bi bi-shield me-3"></i>
+                        <span>Teams</span>
+                        <i class="bi bi-chevron-right ms-auto"></i>
+                    </a>
+                </div>
+
+                <div class="col-12 col-md-4">
+                    <a href="/players" class="dashboard-quick-link">
+                        <i class="bi bi-people me-3"></i>
+                        <span>Players</span>
+                        <i class="bi bi-chevron-right ms-auto"></i>
+                    </a>
+                </div>
+
+                <div class="col-12 col-md-4">
+                    <a href="/matches" class="dashboard-quick-link">
+                        <i class="bi bi-calendar-event me-3"></i>
+                        <span>Matches</span>
+                        <i class="bi bi-chevron-right ms-auto"></i>
+                    </a>
+                </div>
+
+            </div>
+        </div>
+    }
+
+</div>
+
 @code {
     private DashboardStatsDto stats = new();
     private bool isLoading = true;
-    private string errorMessage;
+    private string? errorMessage;
 
     protected override async Task OnInitializedAsync()
     {
         try
         {
-            stats = await http.GetFromJsonAsync<DashboardStatsDto>("https://localhost:44374/api/Dashboard/stats") ?? new();
+            stats = await http.GetFromJsonAsync<DashboardStatsDto>(
+                "https://localhost:44374/api/Dashboard/stats") ?? new();
         }
-
         catch (HttpRequestException)
         {
             errorMessage = "Unable to load System stats. Please try again.";
         }
-
         finally
         {
             isLoading = false;

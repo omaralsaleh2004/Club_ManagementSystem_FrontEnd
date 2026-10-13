@@ -1,59 +1,146 @@
 ﻿@page "/teams/{id:int}/edit"
 @using ClubManagementSystemFrontEnd.Dto
+@using Microsoft.AspNetCore.Authorization
+@using Microsoft.AspNetCore.Components.Authorization
 @inject HttpClient http
 @inject NavigationManager navigation
+@inject IJSRuntime JS
+@inject AuthenticationStateProvider AuthStateProvider
+@attribute [Authorize(Roles = "Admin")]
 
-<PageTitle>Edit Team</PageTitle>
 
-<div class="container py-5">
-    <div class="card bg-dark text-light border-secondary mx-auto"
-         style="max-width: 650px;">
+<PageTitle>Edit Team | Club Management</PageTitle>
 
-        <div class="card-header border-secondary p-4">
+<div class="container-fluid px-0 py-4 text-white">
+
+    <!-- Page Header -->
+    <div class="d-flex justify-content-between align-items-center flex-wrap gap-3 mb-4">
+        <div>
+            <div class="d-flex align-items-center gap-2 mb-2">
+                <i class="bi bi-people-fill text-success fs-4"></i>
+                <span class="text-success small fw-semibold text-uppercase">
+                    Club Management
+                </span>
+            </div>
+
+            <h1 class="fw-bold mb-2">Edit Team</h1>
+
+            <p class="text-secondary mb-0">
+                Update your team's details and information.
+            </p>
+        </div>
+
+        <button class="btn btn-outline-light px-3 py-2"
+                @onclick="Cancel">
+            <i class="bi bi-arrow-left me-2"></i>
+            Back to Teams
+        </button>
+    </div>
+
+    <!-- Edit Team Form -->
+    <div class="card bg-dark border-secondary rounded-4 overflow-hidden mx-auto"
+         style="max-width: 850px;">
+
+        <!-- Card Header -->
+        <div class="card-header bg-transparent border-secondary p-4">
             <div class="d-flex align-items-center gap-3">
-                <div class="rounded-3 bg-warning bg-opacity-10 p-3">
-                    <i class="bi bi-pencil-square text-warning fs-4"></i>
+                <div class="edit-team-icon rounded-3 d-flex align-items-center justify-content-center">
+                    <i class="bi bi-pencil-square text-success fs-3"></i>
                 </div>
 
                 <div>
-                    <h3 class="fw-bold mb-1">Edit Team</h3>
-                    <p class="text-secondary mb-0">
-                        Update your team's information
+                    <h4 class="fw-bold mb-1">Team Information</h4>
+                    <p class="text-secondary mb-0 small">
+                        Make changes to your team's profile below.
                     </p>
                 </div>
             </div>
         </div>
 
-        <div class="card-body p-4">
-            <div class="mb-4">
-                <label class="form-label fw-semibold">Team Name</label>
+        <!-- Form Body -->
+        <div class="card-body p-4 p-md-5">
 
-                <InputText class="form-control bg-dark text-light border-secondary p-3"
-                           @bind-Value="team.TeamName"
-                           placeholder="Enter team name" />
+            <!-- Team Name -->
+            <div class="mb-4">
+                <label class="form-label fw-semibold">
+                    Team Name
+                    <span class="text-success">*</span>
+                </label>
+
+                <div class="edit-team-input-group">
+                    <i class="bi bi-shield-fill text-secondary"></i>
+
+                    <InputText class="form-control"
+                               @bind-Value="team.TeamName"
+                               placeholder="Enter team name" />
+                </div>
+
+                <small class="text-secondary mt-2 d-block">
+                    The official name of your team.
+                </small>
             </div>
 
+            <!-- Team Stadium -->
             <div class="mb-4">
-                <label class="form-label fw-semibold">Description</label>
+                <label class="form-label fw-semibold">
+                    Team Stadium
+                </label>
 
-                <InputTextArea class="form-control bg-dark text-light border-secondary p-3"
+                <div class="edit-team-input-group">
+                    <i class="bi bi-geo-alt-fill text-secondary"></i>
+
+                    <InputText class="form-control"
+                               @bind-Value="team.TeamStadium"
+                               placeholder="Enter team stadium" />
+                </div>
+
+                <small class="text-secondary mt-2 d-block">
+                    The stadium or home venue for your team.
+                </small>
+            </div>
+
+            <!-- Description -->
+            <div class="mb-4">
+                <label class="form-label fw-semibold">
+                    Description
+                </label>
+
+                <InputTextArea class="form-control edit-team-description"
                                @bind-Value="team.Description"
-                               placeholder="Describe your team"
+                               placeholder="Describe your team, its goals, and its identity..."
                                rows="5" />
+
+                <div class="d-flex justify-content-between mt-2">
+                    <small class="text-secondary">
+                        Add a short description about your team.
+                    </small>
+                    <i class="bi bi-card-text text-success"></i>
+                </div>
             </div>
 
-            <div class="d-flex justify-content-end gap-2">
-                <button class="btn btn-outline-light px-4"
-                        @onclick="Cancel">
-                    Cancel
-                </button>
+            <hr class="border-secondary my-4" />
 
-                <button class="btn btn-warning px-4 fw-semibold"
-                        @onclick="SaveChanges">
-                    <i class="bi bi-check-lg me-2"></i>
-                    Save Changes
-                </button>
+            <!-- Actions -->
+            <div class="d-flex justify-content-between align-items-center flex-wrap gap-3">
+                <small class="text-secondary">
+                    <i class="bi bi-info-circle me-1"></i>
+                    Review your changes before saving.
+                </small>
+
+                <div class="d-flex gap-2">
+                    <button class="btn btn-outline-light px-4"
+                            @onclick="Cancel">
+                        Cancel
+                    </button>
+
+                    <button class="btn btn-success px-4 fw-semibold"
+                            @onclick="SaveChanges">
+                        <i class="bi bi-check-lg me-2"></i>
+                        Save Changes
+                    </button>
+                </div>
             </div>
+
         </div>
     </div>
 </div>
@@ -78,8 +165,28 @@
 
     private async Task SaveChanges()
     {
-        var response = await http.PutAsJsonAsync(
-            $"https://localhost:44374/api/Teams/{id}", team);
+        var authState = await AuthStateProvider.GetAuthenticationStateAsync();
+        var token = authState.User.FindFirst("access_token")?.Value;
+
+        if (string.IsNullOrWhiteSpace(token))
+        {
+
+            await JS.InvokeVoidAsync("alert", "Authentication token not found. Please log in again.");
+            return;
+        }
+
+        var request = new HttpRequestMessage(
+            HttpMethod.Put,
+            $"https://localhost:44374/api/Teams/{id}");
+
+        request.Headers.Authorization =
+            new System.Net.Http.Headers.AuthenticationHeaderValue(
+                "Bearer", token);
+
+        request.Content = JsonContent.Create(team);
+
+        var response = await http.SendAsync(request);
+
 
         if (response.IsSuccessStatusCode)
         {
