@@ -41,14 +41,7 @@
             </div>
         </div>
     }
-    else if (!string.IsNullOrEmpty(errorMessage))
-    {
-        <!-- Error State -->
-        <div class="alert alert-danger profile-error">
-            <i class="bi bi-exclamation-triangle me-2"></i>
-            @errorMessage
-        </div>
-    }
+
     else if (profile != null)
     {
         <!-- Profile Exists -->
@@ -297,7 +290,9 @@
             else if (response.StatusCode ==
                      System.Net.HttpStatusCode.NotFound)
             {
+                // No profile exists. Show the create-profile card.
                 profile = null;
+                errorMessage = null;
             }
             else if (response.StatusCode ==
                      System.Net.HttpStatusCode.Unauthorized)
@@ -367,7 +362,7 @@
 
             using var request = new HttpRequestMessage(
                 HttpMethod.Delete,
-                $"https://localhost:44374/api/PlayerProfiles");
+                "https://localhost:44374/api/PlayerProfiles");
 
             request.Headers.Authorization =
                 new AuthenticationHeaderValue("Bearer", token);
@@ -377,6 +372,7 @@
             if (response.IsSuccessStatusCode)
             {
                 profile = null;
+                errorMessage = null;
             }
             else if (response.StatusCode ==
                      System.Net.HttpStatusCode.Unauthorized)
