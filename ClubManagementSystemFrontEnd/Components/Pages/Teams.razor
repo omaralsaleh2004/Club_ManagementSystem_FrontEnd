@@ -1,4 +1,6 @@
 ﻿@page "/teams"
+@using System.Net.Http.Headers
+@using System.Security.Claims
 @using ClubManagementSystemFrontEnd.Dto
 @using Microsoft.AspNetCore.Components.Authorization
 @inject HttpClient http
@@ -402,7 +404,24 @@
 
                                                     </Authorized>
                                                 </AuthorizeView>
-
+                                                <AuthorizeView Roles="Player">
+                                                    <Authorized>
+                                                        @if (currentUser?.TeamId == team.Id)
+                                                        {
+                                                            <button class="btn btn-outline-danger btn-sm"
+                                                                    @onclick="LeaveTeam">
+                                                                Leave Team
+                                                            </button>
+                                                        }
+                                                        else if (currentUser?.TeamId == null)
+                                                        {
+                                                            <button class="btn btn-outline-success btn-sm"
+                                                                    @onclick="() => JoinTeam(team.Id)">
+                                                                Join Team
+                                                            </button>
+                                                        }
+                                                    </Authorized>
+                                                </AuthorizeView>
                                             </div>
                                         </td>
 
@@ -444,6 +463,7 @@
 @code {
     private List<TeamsDto> teams = new();
     private DashboardStatsDto stats = new();
+    private CurrentUserDto currentUser = new();
 
     private bool isLoading = true;
     private string? errorMessage;
@@ -467,6 +487,7 @@
 
     protected override async Task OnInitializedAsync()
     {
+        await GetCurrentUser();
         await LoadPage();
     }
 
@@ -554,7 +575,7 @@
                 $"https://localhost:44374/api/Teams/{teamId}");
 
             request.Headers.Authorization =
-                new System.Net.Http.Headers.AuthenticationHeaderValue(
+                new AuthenticationHeaderValue(
                     "Bearer", token);
 
             var response = await http.SendAsync(request);
@@ -590,5 +611,135 @@
                 "alert",
                 "Unable to connect to the server.");
         }
+    }
+
+    private async Task JoinTeam(int teamId)
+    {
+        try
+        {
+            var authState = await AuthStateProvider.GetAuthenticationStateAsync();
+
+            var token = authState.User.FindFirst("access_token")!.Value;
+
+            if (string.IsNullOrWhiteSpace(token))
+            {
+                await JS.InvokeVoidAsync("alert", "Authentication token not found. Please log in again.");
+                return;
+            }
+
+            var request = new HttpRequestMessage(HttpMethod.Post, $"https://localhost:44374/api/Teams/join/{teamId}");
+
+            request.Headers.Authorization = new AuthenticationHeaderValue("Bearer", token);
+
+            var response = await http.SendAsync(request);
+            var message = await response.Content.ReadAsStringAsync();
+
+
+            if (response.IsSuccessStatusCode)
+            {
+                await JS.InvokeVoidAsync(
+                    "alert",
+                    string.IsNullOrWhiteSpace(message)
+                        ? "Left Team successfully."
+                        : message);
+
+                await LoadTeams();
+                await GetCurrentUser();
+                stats = await http.GetFromJsonAsync<DashboardStatsDto>(
+                    "https://localhost:44374/api/Dashboard/stats")
+                    ?? new DashboardStatsDto();
+            }
+            else
+            {
+                await JS.InvokeVoidAsync(
+                    "alert",
+                    string.IsNullOrWhiteSpace(message)
+                        ? "Unable to Leave this team."
+                        : message);
+            }
+        }
+
+        catch (HttpRequestException)
+        {
+            await JS.InvokeVoidAsync("alert", "Unable to connect to server.");
+        }
+
+    }
+    private async Task LeaveTeam()
+    {
+        try
+        {
+            var authState = await AuthStateProvider.GetAuthenticationStateAsync();
+
+            var token = authState.User.FindFirst("access_token")!.Value;
+
+            if (string.IsNullOrWhiteSpace(token))
+            {
+                await JS.InvokeVoidAsync("alert", "Authentication token not found. Please log in again.");
+                return;
+            }
+
+            var request = new HttpRequestMessage(HttpMethod.Delete, "https://localhost:44374/api/Teams/leave");
+
+            request.Headers.Authorization = new AuthenticationHeaderValue("Bearer", token);
+
+            var response = await http.SendAsync(request);
+            var message = await response.Content.ReadAsStringAsync();
+
+
+            if (response.IsSuccessStatusCode)
+            {
+                await JS.InvokeVoidAsync(
+                    "alert",
+                    string.IsNullOrWhiteSpace(message)
+                        ? "Joined Team successfully."
+                        : message);
+
+                await LoadTeams();
+                await GetCurrentUser();
+                stats = await http.GetFromJsonAsync<DashboardStatsDto>(
+                    "https://localhost:44374/api/Dashboard/stats")
+                    ?? new DashboardStatsDto();
+            }
+            else
+            {
+                await JS.InvokeVoidAsync(
+                    "alert",
+                    string.IsNullOrWhiteSpace(message)
+                        ? "Unable to Leave this team."
+                        : message);
+            }
+        }
+
+        catch (HttpRequestException)
+        {
+            await JS.InvokeVoidAsync("alert", "Unable to connect to server.");
+        }
+
+    }
+
+    public async Task GetCurrentUser()
+    {
+        var authState = await AuthStateProvider.GetAuthenticationStateAsync();
+
+        var token = authState.User.FindFirst("access_token")?.Value;
+
+        if (string.IsNullOrWhiteSpace(token))
+        {
+            return;
+        }
+
+        var request = new HttpRequestMessage(HttpMethod.Get, "https://localhost:44374/api/Users/Me");
+
+        request.Headers.Authorization = new AuthenticationHeaderValue("Bearer", token);
+
+        var response = await http.SendAsync(request);
+
+        if (!response.IsSuccessStatusCode)
+        {
+            return;
+        }
+
+        currentUser = await response.Content.ReadFromJsonAsync<CurrentUserDto>() ?? new();
     }
 }

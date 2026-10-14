@@ -1,0 +1,138 @@
+.players-page {
+    min-height: 100%;
+}
+
+.players-eyebrow {
+    color: #39d98a;
+    font-size: 0.75rem;
+    font-weight: 700;
+    letter-spacing: 2px;
+}
+
+.players-add-btn {
+    padding: 11px 20px;
+    font-weight: 600;
+    border-radius: 8px;
+    box-shadow: 0 4px 14px rgba(25, 135, 84, 0.15);
+}
+
+.players-stat-card {
+    border-radius: 12px;
+    transition: border-color 0.2s ease, transform 0.2s ease;
+}
+
+    .players-stat-card:hover {
+        border-color: #198754 !important;
+        transform: translateY(-3px);
+    }
+
+.players-stat-icon {
+    width: 48px;
+    height: 48px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 12px;
+    background: rgba(25, 135, 84, 0.15);
+    color: #39d98a;
+    font-size: 1.4rem;
+}
+
+.players-card {
+    border-radius: 12px;
+    overflow: hidden;
+}
+
+.players-table thead th {
+    padding-top: 17px;
+    padding-bottom: 17px;
+    color: #929ba6;
+    font-size: 0.72rem;
+    font-weight: 700;
+    letter-spacing: 1px;
+    white-space: nowrap;
+    border-bottom-color: #343a40;
+}
+
+.players-table tbody td {
+    padding-top: 17px;
+    padding-bottom: 17px;
+    border-bottom-color: #292f35;
+}
+
+.players-table tbody tr:last-child td {
+    border-bottom: none;
+}
+
+.player-avatar {
+    width: 42px;
+    height: 42px;
+    min-width: 42px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: rgba(25, 135, 84, 0.15);
+    color: #39d98a;
+    border: 1px solid rgba(25, 135, 84, 0.3);
+    border-radius: 10px;
+    font-size: 1.2rem;
+}
+
+.team-badge {
+    display: inline-block;
+    padding: 7px 10px;
+    border-radius: 6px;
+    background: rgba(25, 135, 84, 0.12);
+    color: #72e6ad;
+    font-size: 0.85rem;
+    white-space: nowrap;
+}
+
+.team-unassigned {
+    color: #929ba6;
+    font-size: 0.85rem;
+}
+
+.position-badge {
+    display: inline-block;
+    padding: 6px 10px;
+    background: #292f35;
+    border: 1px solid #3c434a;
+    border-radius: 6px;
+    color: #d4d9de;
+    font-size: 0.82rem;
+}
+
+.jersey-number {
+    color: #f1f3f5;
+    font-weight: 700;
+    font-size: 1rem;
+}
+
+.players-view-btn {
+    white-space: nowrap;
+    border-radius: 6px;
+}
+
+.players-empty-icon {
+    font-size: 3rem;
+    color: #39d98a;
+}
+
+.players-card .card-footer {
+    border-top-color: #343a40;
+}
+
+@media (max-width: 576px) {
+    .players-add-btn {
+        width: 100%;
+    }
+
+    .players-table tbody td {
+        padding: 13px;
+    }
+
+    .players-table thead th {
+        padding: 13px;
+    }
+}

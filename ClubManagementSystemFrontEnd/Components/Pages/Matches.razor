@@ -563,21 +563,26 @@
                                                 <i class="bi bi-eye"></i>
                                                 <span>View</span>
                                             </button>
-
-                                            <button class="btn matches-action-edit"
-                                                    title="Edit match"
-                                                    @onclick="() => EditMatch(match.Id)">
-                                                <i class="bi bi-pencil-square"></i>
-                                                <span>Edit</span>
-                                            </button>
-
-                                            <button class="btn matches-action-delete"
-                                                    title="Delete match"
-                                                    @onclick="() => DeleteMatch(match.Id)">
-                                                <i class="bi bi-trash3"></i>
-                                                <span>Delete</span>
-                                            </button>
-
+                                            <AuthorizeView Roles="Admin,Coach">
+                                                <Authorized>
+                                                    <button class="btn matches-action-edit"
+                                                            title="Edit match"
+                                                            @onclick="() => EditMatch(match.Id)">
+                                                        <i class="bi bi-pencil-square"></i>
+                                                        <span>Edit</span>
+                                                    </button>
+                                                </Authorized>
+                                            </AuthorizeView>
+                                            <AuthorizeView Roles="Admin">
+                                                <Authorized>
+                                                    <button class="btn matches-action-delete"
+                                                            title="Delete match"
+                                                            @onclick="() => DeleteMatch(match.Id)">
+                                                        <i class="bi bi-trash3"></i>
+                                                        <span>Delete</span>
+                                                    </button>
+                                                </Authorized>
+                                            </AuthorizeView>
                                         </div>
                                     </td>
 

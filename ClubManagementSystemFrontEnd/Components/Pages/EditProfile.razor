@@ -1,0 +1,449 @@
+﻿@page "/my-profile/edit/{Id:int}"
+
+@using System.Net.Http.Headers
+@using System.Net.Http.Json
+@using ClubManagementSystemFrontEnd.Dto
+@using Microsoft.AspNetCore.Authorization
+@using Microsoft.AspNetCore.Components.Authorization
+
+@attribute [Authorize(Roles = "Player")]
+
+@inject HttpClient http
+@inject AuthenticationStateProvider AuthStateProvider
+@inject NavigationManager Navigation
+@inject IJSRuntime JS
+
+<PageTitle>Edit Profile | Club Management</PageTitle>
+
+<div class="container mt-4 text-white profile-page">
+
+    <!-- Header -->
+    <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
+        <div>
+            <p class="text-success small fw-semibold mb-2">
+                <i class="bi bi-person-badge me-2"></i>
+                PLAYERS / PROFILE
+            </p>
+
+            <h2 class="profile-heading mb-1">Edit Profile</h2>
+
+            <p class="profile-subtitle mb-0">
+                Update your football information
+            </p>
+        </div>
+
+        <button type="button"
+                class="btn btn-outline-light"
+                @onclick="GoBack">
+            <i class="bi bi-arrow-left me-2"></i>
+            Back to My Profile
+        </button>
+    </div>
+
+    @if (isLoading)
+    {
+        <div class="profile-loading">
+            <div class="text-center py-5">
+                <div class="spinner-border text-success"></div>
+                <p class="text-secondary mt-3 mb-0">
+                    Loading your profile...
+                </p>
+            </div>
+        </div>
+    }
+    else if (profile == null)
+    {
+        <div class="alert alert-danger profile-error">
+            <i class="bi bi-exclamation-triangle me-2"></i>
+            @errorMessage
+        </div>
+
+        <button type="button"
+                class="btn btn-outline-light mt-2"
+                @onclick="GoBack">
+            Back to My Profile
+        </button>
+    }
+    else
+    {
+        <div class="row g-4">
+
+            <!-- Edit Form -->
+            <div class="col-lg-8">
+                <div class="profile-card shadow h-100">
+                    <div class="profile-card-body">
+
+                        <div class="d-flex align-items-center gap-3 mb-4">
+                            <div class="profile-avatar">
+                                <i class="bi bi-person-gear fs-1"></i>
+                            </div>
+
+                            <div>
+                                <h5 class="fw-bold mb-1">
+                                    Player Information
+                                </h5>
+
+                                <p class="profile-subtitle mb-0">
+                                    Update your player details below.
+                                </p>
+                            </div>
+                        </div>
+
+                        <hr class="border-secondary mb-4" />
+
+                        @if (!string.IsNullOrWhiteSpace(errorMessage))
+                        {
+                            <div class="alert alert-danger profile-error">
+                                @errorMessage
+                            </div>
+                        }
+
+                        <EditForm Model="@profile"
+                                  OnValidSubmit="@UpdateProfile">
+
+                            <DataAnnotationsValidator />
+                            <ValidationSummary class="text-danger mb-3" />
+
+                            <div class="row g-4">
+
+                                <!-- Player Position -->
+                                <div class="col-md-6">
+                                    <label class="form-label">
+                                        <i class="bi bi-geo-alt text-success me-2"></i>
+                                        Player Position
+                                    </label>
+
+                                    <InputSelect @bind-Value="profile.PlayerPosition"
+                                                 class="form-select bg-dark text-white border-secondary py-3">
+                                        <option value="">Select position</option>
+                                        <option value="Goalkeeper">Goalkeeper</option>
+                                        <option value="Defender">Defender</option>
+                                        <option value="Midfielder">Midfielder</option>
+                                        <option value="Forward">Forward</option>
+                                    </InputSelect>
+
+                                    <ValidationMessage For="@(() => profile.PlayerPosition)"
+                                                       class="text-danger small" />
+                                </div>
+
+                                <!-- Jersey Number -->
+                                <div class="col-md-6">
+                                    <label class="form-label">
+                                        <i class="bi bi-123 text-success me-2"></i>
+                                        Jersey Number
+                                    </label>
+
+                                    <InputNumber @bind-Value="profile.JerseyNumber"
+                                                 class="form-control bg-dark text-white border-secondary py-3"
+                                                 min="1"
+                                                 max="99" />
+
+                                    <ValidationMessage For="@(() => profile.JerseyNumber)"
+                                                       class="text-danger small" />
+                                </div>
+
+                                <!-- Date of Birth -->
+                                <div class="col-12">
+                                    <label class="form-label">
+                                        <i class="bi bi-calendar3 text-success me-2"></i>
+                                        Date of Birth
+                                    </label>
+
+                                    <InputDate @bind-Value="profile.DateOfBirth"
+                                               class="form-control bg-dark text-white border-secondary py-3"
+                                               max="@DateTime.Today.ToString("yyyy-MM-dd")" />
+
+                                    <ValidationMessage For="@(() => profile.DateOfBirth)"
+                                                       class="text-danger small" />
+                                </div>
+
+                            </div>
+
+                            <div class="alert alert-success bg-success bg-opacity-10 border-success mt-4">
+                                <i class="bi bi-shield-check text-success me-2"></i>
+                                <span class="text-white small">
+                                    Your account and team information will not be changed.
+                                </span>
+                            </div>
+
+                            <hr class="border-secondary my-4" />
+
+                            <div class="d-flex flex-wrap justify-content-end gap-2 profile-actions">
+
+                                <button type="button"
+                                        class="btn btn-outline-secondary btn-profile"
+                                        @onclick="GoBack"
+                                        disabled="@isSaving">
+                                    Cancel
+                                </button>
+
+                                <button type="submit"
+                                        class="btn btn-success btn-profile"
+                                        disabled="@isSaving">
+
+                                    @if (isSaving)
+                                    {
+                                        <span class="spinner-border spinner-border-sm me-2"></span>
+                                        <span>Saving...</span>
+                                    }
+                                    else
+                                    {
+                                        <i class="bi bi-check-circle me-2"></i>
+                                        <span>Save Changes</span>
+                                    }
+                                </button>
+
+                            </div>
+
+                        </EditForm>
+
+                    </div>
+                </div>
+            </div>
+
+            <!-- Profile Details -->
+            <div class="col-lg-4">
+                <div class="profile-card mb-4">
+                    <div class="profile-card-body">
+
+                        <div class="text-success mb-3">
+                            <i class="bi bi-info-circle fs-2"></i>
+                        </div>
+
+                        <h5 class="fw-bold mb-3">Profile Details</h5>
+
+                        <p class="profile-subtitle small">
+                            Your account information.
+                        </p>
+
+                        <hr class="border-secondary my-4" />
+
+                        <div class="mb-4">
+                            <small class="profile-info-label">Username</small>
+                            <div class="profile-info-value">
+                                @profile.UserName
+                            </div>
+                        </div>
+
+                        <div class="mb-4">
+                            <small class="profile-info-label">Profile ID</small>
+                            <div class="profile-info-value">
+                                @profile.Id
+                            </div>
+                        </div>
+
+                        <div>
+                            <small class="profile-info-label">Current Team</small>
+                            <div class="profile-info-value">
+                                @(profile.TeamName ?? "No team")
+                            </div>
+                        </div>
+
+                    </div>
+                </div>
+
+                <div class="card bg-success bg-opacity-10 border-success rounded-4">
+                    <div class="card-body p-4">
+                        <h6 class="text-success fw-bold mb-2">
+                            <i class="bi bi-lightbulb me-2"></i>
+                            Quick Tip
+                        </h6>
+
+                        <p class="text-secondary small mb-0">
+                            Check your position, jersey number and date
+                            of birth before saving.
+                        </p>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+    }
+</div>
+
+@code {
+    [Parameter]
+    public int Id { get; set; }
+
+    private PlayerProfilesDto? profile;
+    private bool isLoading = true;
+    private bool isSaving;
+    private string? errorMessage;
+
+    protected override async Task OnInitializedAsync()
+    {
+        await LoadProfile();
+    }
+
+    private async Task LoadProfile()
+    {
+        isLoading = true;
+        errorMessage = null;
+
+        try
+        {
+            var authState =
+                await AuthStateProvider.GetAuthenticationStateAsync();
+
+            if (authState.User.Identity?.IsAuthenticated != true)
+            {
+                errorMessage = "You must log in to edit your profile.";
+                return;
+            }
+
+            var token =
+                authState.User.FindFirst("access_token")?.Value;
+
+            if (string.IsNullOrWhiteSpace(token))
+            {
+                errorMessage =
+                    "Authentication token not found. Please log in again.";
+                return;
+            }
+
+            using var request = new HttpRequestMessage(
+                HttpMethod.Get,
+                "https://localhost:44374/api/PlayerProfiles/me");
+
+            request.Headers.Authorization =
+                new AuthenticationHeaderValue("Bearer", token);
+
+            using var response = await http.SendAsync(request);
+
+            if (response.IsSuccessStatusCode)
+            {
+                profile = await response.Content
+                    .ReadFromJsonAsync<PlayerProfilesDto>();
+
+                if (profile == null)
+                {
+                    errorMessage = "Profile data was empty.";
+                }
+                else if (profile.UserId != Id)
+                {
+                    profile = null;
+                    errorMessage = "You cannot edit this profile.";
+                }
+            }
+            else if (response.StatusCode ==
+                     System.Net.HttpStatusCode.NotFound)
+            {
+                errorMessage = "Your player profile was not found.";
+            }
+            else if (response.StatusCode ==
+                     System.Net.HttpStatusCode.Unauthorized)
+            {
+                errorMessage =
+                    "Your session has expired. Please log in again.";
+            }
+            else if (response.StatusCode ==
+                     System.Net.HttpStatusCode.Forbidden)
+            {
+                errorMessage =
+                    "You are not allowed to edit this profile.";
+            }
+            else
+            {
+                errorMessage =
+                    await response.Content.ReadAsStringAsync();
+            }
+        }
+        catch (HttpRequestException)
+        {
+            errorMessage = "Could not connect to the server.";
+        }
+        finally
+        {
+            isLoading = false;
+        }
+    }
+
+    private async Task UpdateProfile()
+    {
+        if (profile == null || isSaving)
+            return;
+
+        isSaving = true;
+        errorMessage = null;
+
+        try
+        {
+            var authState =
+                await AuthStateProvider.GetAuthenticationStateAsync();
+
+            var user = authState.User;
+
+            if (user.Identity?.IsAuthenticated != true)
+            {
+                errorMessage = "Please log in again.";
+                return;
+            }
+
+            var token = user.FindFirst("access_token")?.Value;
+
+            if (string.IsNullOrWhiteSpace(token))
+            {
+                errorMessage =
+                    "Authentication token not found. Please log in again.";
+                return;
+            }
+
+            var dto = new CreateProfileDto
+            {
+                PlayerPosition = profile.PlayerPosition,
+                JerseyNumber = profile.JerseyNumber,
+                DateOfBirth = profile.DateOfBirth
+            };
+
+            using var request = new HttpRequestMessage(
+                HttpMethod.Put,
+                "https://localhost:44374/api/PlayerProfiles");
+
+            request.Headers.Authorization =
+                new AuthenticationHeaderValue("Bearer", token);
+
+            request.Content = JsonContent.Create(dto);
+
+            using var response = await http.SendAsync(request);
+
+            if (response.IsSuccessStatusCode)
+            {
+                await JS.InvokeVoidAsync(
+                    "alert",
+                    "Player profile updated successfully!");
+
+                Navigation.NavigateTo("/my-profile");
+            }
+            else if (response.StatusCode ==
+                     System.Net.HttpStatusCode.Unauthorized)
+            {
+                errorMessage =
+                    "Your session has expired. Please log in again.";
+            }
+            else if (response.StatusCode ==
+                     System.Net.HttpStatusCode.Forbidden)
+            {
+                errorMessage =
+                    "You are not allowed to update this profile.";
+            }
+            else
+            {
+                errorMessage =
+                    await response.Content.ReadAsStringAsync();
+            }
+        }
+        catch (HttpRequestException)
+        {
+            errorMessage = "Could not connect to the server.";
+        }
+        finally
+        {
+            isSaving = false;
+        }
+    }
+
+    private void GoBack()
+    {
+        Navigation.NavigateTo("/my-profile");
+    }
+}

@@ -1,0 +1,408 @@
+﻿@page "/my-profile"
+
+@using System.Net.Http.Headers
+@using System.Net.Http.Json
+@using ClubManagementSystemFrontEnd.Dto
+@using Microsoft.AspNetCore.Authorization
+@using Microsoft.AspNetCore.Components.Authorization
+
+@attribute [Authorize(Roles = "Player")]
+
+@inject HttpClient http
+@inject AuthenticationStateProvider AuthStateProvider
+@inject NavigationManager Navigation
+@inject IJSRuntime JS
+
+<PageTitle>My Profile | Club Management</PageTitle>
+
+<div class="container mt-4 text-white profile-page">
+
+    <!-- Header -->
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h2 class="profile-heading mb-1">My Profile</h2>
+            <p class="profile-subtitle mb-0">
+                Manage your player information
+            </p>
+        </div>
+
+        <i class="bi bi-person-circle text-success fs-1"></i>
+    </div>
+
+    @if (isLoading)
+    {
+        <!-- Loading State -->
+        <div class="profile-loading">
+            <div class="text-center py-5">
+                <div class="spinner-border text-success"></div>
+                <p class="text-secondary mt-3 mb-0">
+                    Loading your profile...
+                </p>
+            </div>
+        </div>
+    }
+    else if (!string.IsNullOrEmpty(errorMessage))
+    {
+        <!-- Error State -->
+        <div class="alert alert-danger profile-error">
+            <i class="bi bi-exclamation-triangle me-2"></i>
+            @errorMessage
+        </div>
+    }
+    else if (profile != null)
+    {
+        <!-- Profile Exists -->
+        <div class="profile-card shadow">
+            <div class="profile-card-body">
+
+                <!-- Profile Header -->
+                <div class="d-flex flex-column flex-md-row
+                    align-items-md-center justify-content-between
+                    gap-3 mb-4">
+
+                    <div class="d-flex align-items-center gap-3">
+                        <div class="profile-avatar">
+                            <i class="bi bi-person-fill fs-1"></i>
+                        </div>
+
+                        <div>
+                            <h3 class="fw-bold mb-2">
+                                @profile.UserName
+                            </h3>
+
+                            <span class="player-badge">
+                                <i class="bi bi-shield-check"></i>
+                                Player
+                            </span>
+                        </div>
+                    </div>
+
+                    <!-- Actions -->
+                    <div class="d-flex flex-wrap gap-2 profile-actions">
+
+                        <button type="button"
+                                class="btn btn-success btn-profile"
+                                @onclick="EditProfile">
+                            <i class="bi bi-pencil-square me-2"></i>
+                            Edit Profile
+                        </button>
+
+                        <button type="button"
+                                class="btn btn-outline-danger btn-profile"
+                                @onclick="DeleteProfile"
+                                disabled="@isDeleting">
+
+                            @if (isDeleting)
+                            {
+                                <span class="spinner-border spinner-border-sm me-2"></span>
+                                <span>Deleting...</span>
+                            }
+                            else
+                            {
+                                <i class="bi bi-trash me-2"></i>
+                                <span>Delete Profile</span>
+                            }
+                        </button>
+
+                    </div>
+                </div>
+
+                <hr class="border-secondary my-4" />
+
+                <!-- Player Information -->
+                <h5 class="profile-section-title mb-3">
+                    <i class="bi bi-info-circle text-success me-2"></i>
+                    Player Information
+                </h5>
+
+                <div class="row g-3">
+
+                    <!-- Profile ID -->
+                    <div class="col-12 col-md-6">
+                        <div class="profile-info-box">
+                            <small class="profile-info-label">
+                                Profile ID
+                            </small>
+                            <span class="profile-info-value">
+                                @profile.Id
+                            </span>
+                        </div>
+                    </div>
+
+                    <!-- User ID -->
+                    <div class="col-12 col-md-6">
+                        <div class="profile-info-box">
+                            <small class="profile-info-label">
+                                User ID
+                            </small>
+                            <span class="profile-info-value">
+                                @profile.UserId
+                            </span>
+                        </div>
+                    </div>
+
+                    <!-- Username -->
+                    <div class="col-12 col-md-6">
+                        <div class="profile-info-box">
+                            <small class="profile-info-label">
+                                Username
+                            </small>
+                            <span class="profile-info-value">
+                                @profile.UserName
+                            </span>
+                        </div>
+                    </div>
+
+                    <!-- Team -->
+                    <div class="col-12 col-md-6">
+                        <div class="profile-info-box">
+                            <small class="profile-info-label">
+                                Team
+                            </small>
+                            <span class="profile-info-value">
+                                @(profile.TeamName ?? "No team")
+                            </span>
+                        </div>
+                    </div>
+
+                    <!-- Position -->
+                    <div class="col-12 col-md-6">
+                        <div class="profile-info-box">
+                            <small class="profile-info-label">
+                                Position
+                            </small>
+                            <span class="profile-info-value">
+                                @profile.PlayerPosition
+                            </span>
+                        </div>
+                    </div>
+
+                    <!-- Jersey Number -->
+                    <div class="col-12 col-md-6">
+                        <div class="profile-info-box">
+                            <small class="profile-info-label">
+                                Jersey Number
+                            </small>
+                            <span class="profile-info-value">
+                                #@profile.JerseyNumber
+                            </span>
+                        </div>
+                    </div>
+
+                    <!-- Date of Birth -->
+                    <div class="col-12 col-md-6">
+                        <div class="profile-info-box">
+                            <small class="profile-info-label">
+                                Date of Birth
+                            </small>
+                            <span class="profile-info-value">
+                                @profile.DateOfBirth.ToString("dd MMM yyyy")
+                            </span>
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+        </div>
+    }
+    else
+    {
+        <!-- Profile Does Not Exist -->
+        <div class="empty-profile-card shadow">
+            <div class="text-center py-5 px-4">
+
+                <div class="empty-profile-icon mb-4">
+                    <i class="bi bi-person-plus fs-1"></i>
+                </div>
+
+                <h3 class="fw-bold mb-2">
+                    Create Your Player Profile
+                </h3>
+
+                <p class="text-secondary mx-auto mb-4"
+                   style="max-width:450px;">
+                    You haven't created your player profile yet.
+                    Add your position, jersey number, and date of birth
+                    to complete your player information.
+                </p>
+
+                <button type="button"
+                        class="btn btn-success btn-profile px-4 py-2"
+                        @onclick="CreateProfile">
+                    <i class="bi bi-plus-circle me-2"></i>
+                    Create Profile
+                </button>
+
+            </div>
+        </div>
+    }
+
+</div>
+
+@code {
+    private PlayerProfilesDto? profile;
+    private bool isLoading = true;
+    private bool isDeleting;
+    private string? errorMessage;
+
+    protected override async Task OnInitializedAsync()
+    {
+        await LoadProfile();
+    }
+
+    private async Task LoadProfile()
+    {
+        isLoading = true;
+        errorMessage = null;
+
+        try
+        {
+            var authState =
+                await AuthStateProvider.GetAuthenticationStateAsync();
+
+            if (authState.User.Identity?.IsAuthenticated != true)
+            {
+                errorMessage = "You must log in to view your profile.";
+                return;
+            }
+
+            var token = authState.User.FindFirst("access_token")?.Value;
+
+            if (string.IsNullOrWhiteSpace(token))
+            {
+                errorMessage =
+                    "Authentication token not found. Please log in again.";
+                return;
+            }
+
+            using var request = new HttpRequestMessage(
+                HttpMethod.Get,
+                "https://localhost:44374/api/PlayerProfiles/me");
+
+            request.Headers.Authorization =
+                new AuthenticationHeaderValue("Bearer", token);
+
+            using var response = await http.SendAsync(request);
+
+            if (response.IsSuccessStatusCode)
+            {
+                profile = await response.Content
+                    .ReadFromJsonAsync<PlayerProfilesDto>();
+
+                if (profile == null)
+                {
+                    errorMessage = "Profile data was empty.";
+                }
+            }
+            else if (response.StatusCode ==
+                     System.Net.HttpStatusCode.NotFound)
+            {
+                profile = null;
+            }
+            else if (response.StatusCode ==
+                     System.Net.HttpStatusCode.Unauthorized)
+            {
+                errorMessage =
+                    "Your session has expired. Please log in again.";
+            }
+            else if (response.StatusCode ==
+                     System.Net.HttpStatusCode.Forbidden)
+            {
+                errorMessage =
+                    "Only players can access this profile.";
+            }
+            else
+            {
+                errorMessage =
+                    await response.Content.ReadAsStringAsync();
+            }
+        }
+        catch (HttpRequestException)
+        {
+            errorMessage = "Could not connect to the server.";
+        }
+        finally
+        {
+            isLoading = false;
+        }
+    }
+
+    private void CreateProfile()
+    {
+        Navigation.NavigateTo("/players/add-profile");
+    }
+
+    private void EditProfile()
+    {
+        Navigation.NavigateTo($"/my-profile/edit/{profile?.UserId}");
+    }
+
+    private async Task DeleteProfile()
+    {
+        if (profile == null || isDeleting)
+            return;
+
+        var confirmed = await JS.InvokeAsync<bool>(
+            "confirm",
+            "Are you sure you want to delete your player profile?");
+
+        if (!confirmed)
+            return;
+
+        isDeleting = true;
+        errorMessage = null;
+
+        try
+        {
+            var authState =
+                await AuthStateProvider.GetAuthenticationStateAsync();
+
+            var token = authState.User.FindFirst("access_token")?.Value;
+
+            if (string.IsNullOrWhiteSpace(token))
+            {
+                errorMessage = "Authentication token not found.";
+                return;
+            }
+
+            using var request = new HttpRequestMessage(
+                HttpMethod.Delete,
+                $"https://localhost:44374/api/PlayerProfiles");
+
+            request.Headers.Authorization =
+                new AuthenticationHeaderValue("Bearer", token);
+
+            using var response = await http.SendAsync(request);
+
+            if (response.IsSuccessStatusCode)
+            {
+                profile = null;
+            }
+            else if (response.StatusCode ==
+                     System.Net.HttpStatusCode.Unauthorized)
+            {
+                errorMessage =
+                    "Your session has expired. Please log in again.";
+            }
+            else if (response.StatusCode ==
+                     System.Net.HttpStatusCode.Forbidden)
+            {
+                errorMessage =
+                    "You are not allowed to delete this profile.";
+            }
+            else
+            {
+                errorMessage =
+                    await response.Content.ReadAsStringAsync();
+            }
+        }
+        catch (HttpRequestException)
+        {
+            errorMessage = "Could not connect to the server.";
+        }
+        finally
+        {
+            isDeleting = false;
+        }
+    }
+}

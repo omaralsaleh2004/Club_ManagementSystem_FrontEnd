@@ -1,0 +1,187 @@
+/* ================================
+   MY PROFILE PAGE
+================================ */
+
+.profile-page {
+    color: #f8f9fa;
+    padding-bottom: 2rem;
+}
+
+    /* Page header */
+    .profile-page .profile-heading {
+        font-size: 1.9rem;
+        font-weight: 800;
+        letter-spacing: -0.5px;
+    }
+
+    .profile-page .profile-subtitle {
+        color: #9ca3af;
+        font-size: 0.95rem;
+    }
+
+    /* Main profile card */
+    .profile-page .profile-card {
+        background: linear-gradient(145deg, #1c242b, #151b21);
+        border: 1px solid #343d46;
+        border-radius: 18px;
+        overflow: hidden;
+        transition: border-color 0.25s ease;
+    }
+
+        .profile-page .profile-card:hover {
+            border-color: #43564b;
+        }
+
+    .profile-page .profile-card-body {
+        padding: 2rem;
+    }
+
+    /* Avatar */
+    .profile-page .profile-avatar {
+        width: 78px;
+        height: 78px;
+        min-width: 78px;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: #39d98a;
+        background: rgba(25, 135, 84, 0.17);
+        border: 1px solid rgba(57, 217, 138, 0.25);
+    }
+
+    /* Player badge */
+    .profile-page .player-badge {
+        display: inline-flex;
+        align-items: center;
+        gap: 5px;
+        padding: 6px 12px;
+        border-radius: 20px;
+        color: #39d98a;
+        background: rgba(25, 135, 84, 0.15);
+        border: 1px solid rgba(57, 217, 138, 0.2);
+        font-size: 0.8rem;
+        font-weight: 600;
+    }
+
+    /* Information fields */
+    .profile-page .profile-info-box {
+        height: 100%;
+        padding: 1.15rem;
+        background: rgba(255, 255, 255, 0.025);
+        border: 1px solid #343d46;
+        border-radius: 12px;
+        transition: background 0.2s ease, border-color 0.2s ease, transform 0.2s ease;
+    }
+
+        .profile-page .profile-info-box:hover {
+            background: rgba(25, 135, 84, 0.06);
+            border-color: #397452;
+            transform: translateY(-2px);
+        }
+
+    .profile-page .profile-info-label {
+        display: block;
+        color: #9ca3af;
+        font-size: 0.78rem;
+        font-weight: 600;
+        text-transform: uppercase;
+        letter-spacing: 0.6px;
+        margin-bottom: 0.6rem;
+    }
+
+    .profile-page .profile-info-value {
+        color: #f3f4f6;
+        font-size: 1rem;
+        font-weight: 600;
+        overflow-wrap: anywhere;
+    }
+
+    /* Section heading */
+    .profile-page .profile-section-title {
+        font-size: 1.1rem;
+        font-weight: 700;
+    }
+
+    /* Buttons */
+    .profile-page .btn-profile {
+        border-radius: 9px;
+        padding: 0.7rem 1.1rem;
+        font-weight: 600;
+        transition: transform 0.2s ease, box-shadow 0.2s ease;
+    }
+
+        .profile-page .btn-profile:hover:not(:disabled) {
+            transform: translateY(-2px);
+        }
+
+        .profile-page .btn-profile.btn-success:hover:not(:disabled) {
+            box-shadow: 0 5px 16px rgba(25, 135, 84, 0.22);
+        }
+
+    /* Empty profile state */
+    .profile-page .empty-profile-card {
+        background: linear-gradient(145deg, #1c242b, #151b21);
+        border: 1px solid #343d46;
+        border-radius: 18px;
+    }
+
+    .profile-page .empty-profile-icon {
+        width: 90px;
+        height: 90px;
+        border-radius: 50%;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        color: #39d98a;
+        background: rgba(25, 135, 84, 0.15);
+        border: 1px solid rgba(57, 217, 138, 0.2);
+    }
+
+    /* Loading state */
+    .profile-page .profile-loading {
+        background: #1c242b;
+        border: 1px solid #343d46;
+        border-radius: 16px;
+    }
+
+    /* Error message */
+    .profile-page .profile-error {
+        border-radius: 12px;
+        overflow-wrap: anywhere;
+    }
+
+/* Responsive layout */
+@media (max-width: 767.98px) {
+    .profile-page {
+        padding-top: 0.5rem;
+    }
+
+        .profile-page .profile-heading {
+            font-size: 1.55rem;
+        }
+
+        .profile-page .profile-card-body {
+            padding: 1.25rem;
+        }
+
+        .profile-page .profile-avatar {
+            width: 64px;
+            height: 64px;
+            min-width: 64px;
+        }
+
+        .profile-page .profile-actions {
+            display: flex;
+            flex-direction: column;
+            width: 100%;
+        }
+
+            .profile-page .profile-actions .btn {
+                width: 100%;
+            }
+
+        .profile-page .profile-info-box {
+            padding: 1rem;
+        }
+}

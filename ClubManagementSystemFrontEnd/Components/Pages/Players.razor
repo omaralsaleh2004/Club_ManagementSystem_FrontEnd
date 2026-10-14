@@ -1,92 +1,269 @@
 ﻿@page "/players"
 @using ClubManagementSystemFrontEnd.Dto
+@using Microsoft.AspNetCore.Components.Authorization
 @inject HttpClient http
 @inject NavigationManager navigation
 
-<PageTitle>Players</PageTitle>
+<PageTitle>Players | Club Management</PageTitle>
 
+<div class="container-fluid px-0 text-white players-page">
 
-@if (isLoading)
-{
-    <p>Loading...</p>
-}
-else if (errorMessage != null)
-{
-    <p class="text-danger">@errorMessage</p>
-}
-
-else
-{
-    <div class="d-flex justify-content-between
-        align-items-center flex-wrap gap-3 mb-4">
+    <!-- Header -->
+    <div class="d-flex justify-content-between align-items-center flex-wrap gap-3 mb-4">
         <div>
-            <h1 class="fw-bold">Players</h1>
+            <div class="players-eyebrow mb-2">
+                <i class="bi bi-people-fill me-2"></i> CLUB MANAGEMENT
+            </div>
+
+            <h1 class="fw-bold mb-2">Players</h1>
+
             <p class="text-secondary mb-0">
                 View registered players and their profiles.
             </p>
         </div>
+        <AuthorizeView Roles="Player">
+            <Authorized>
+                <button class="btn btn-success players-add-btn"
+                        @onclick="AddPlayerPage">
+                    <i class="bi bi-person-plus-fill me-2"></i>
+                    Add Player
+                </button>
+            </Authorized>
 
-        <button @onclick="() => AddPlayerPage()" class="btn btn-success">
-            + Add Player
-        </button>
+        </AuthorizeView>
     </div>
 
-    <div class="card bg-secondary text-white">
-        <div class="card-body">
+    @if (isLoading)
+    {
+        <div class="card bg-dark border-secondary text-center py-5">
+            <div class="spinner-border text-success mx-auto"></div>
+            <p class="text-secondary mt-3 mb-0">Loading players...</p>
+        </div>
+    }
+    else if (errorMessage != null)
+    {
+        <div class="alert alert-danger">
+            <i class="bi bi-exclamation-circle me-2"></i>
+            @errorMessage
 
-            <input class="form-control mb-3"
-                   placeholder="Search players..." />
+            <button class="btn btn-outline-danger btn-sm ms-3"
+                    @onclick="LoadPlayers">
+                Try Again
+            </button>
+        </div>
+    }
+    else
+    {
+        <!-- Statistics -->
+        <div class="row g-3 mb-4">
 
-            <div class="table-responsive">
-                <table class="table table-dark table-hover align-middle">
-                    <thead>
-                        <tr>
-                            <th>Username</th>
-                            <th>Team</th>
-                            <th>Position</th>
-                            <th>Jersey</th>
-                            <th>Actions</th>
-                        </tr>
-                    </thead>
+            <div class="col-12 col-md-4">
+                <div class="card bg-dark border-secondary players-stat-card h-100">
+                    <div class="card-body d-flex justify-content-between align-items-center">
+                        <div>
+                            <p class="text-secondary mb-2">Total Players</p>
+                            <h2 class="fw-bold mb-0">@profiles.Count</h2>
+                        </div>
 
-                    <tbody>
-                        @foreach (var profile in profiles)
-                        {
-                            <tr>
-                                <td>@profile.UserName</td>
-                                @if (@profile.TeamName == null)
-                                {
-                                    <td>No Team!</td>
-                                }
-                                else
-                                {
-                                    <td>@profile.TeamName</td>
-                                }
-                                <td>@profile.PlayerPosition</td>
-                                <td>@profile.JerseyNumber</td>
-                                <td>
-                                    <button @onclick="() => ViewProfile(profile.UserId)" class="btn btn-outline-light btn-sm">
-                                        View
-                                    </button>
-                                </td>
-                            </tr>
-                        }
-                    </tbody>
-                </table>
+                        <div class="players-stat-icon">
+                            <i class="bi bi-people-fill"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-12 col-md-4">
+                <div class="card bg-dark border-secondary players-stat-card h-100">
+                    <div class="card-body d-flex justify-content-between align-items-center">
+                        <div>
+                            <p class="text-secondary mb-2">Assigned to Teams</p>
+                            <h2 class="fw-bold mb-0">
+                                @profiles.Count(p => !string.IsNullOrWhiteSpace(p.TeamName))
+                            </h2>
+                        </div>
+
+                        <div class="players-stat-icon">
+                            <i class="bi bi-shield-fill-check"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-12 col-md-4">
+                <div class="card bg-dark border-secondary players-stat-card h-100">
+                    <div class="card-body d-flex justify-content-between align-items-center">
+                        <div>
+                            <p class="text-secondary mb-2">Without a Team</p>
+                            <h2 class="fw-bold mb-0">
+                                @profiles.Count(p => string.IsNullOrWhiteSpace(p.TeamName))
+                            </h2>
+                        </div>
+
+                        <div class="players-stat-icon">
+                            <i class="bi bi-person-exclamation"></i>
+                        </div>
+                    </div>
+                </div>
             </div>
 
         </div>
-    </div>
-}
+
+        <!-- Players Table -->
+        <div class="card bg-dark border-secondary players-card">
+
+            <div class="card-header bg-transparent border-secondary p-4">
+                <div class="d-flex justify-content-between align-items-center flex-wrap gap-2">
+                    <div>
+                        <h5 class="fw-bold mb-1">Registered Players</h5>
+                        <p class="text-secondary small mb-0">
+                            Player information and team assignments
+                        </p>
+                    </div>
+
+                    <span class="badge bg-success bg-opacity-25 text-success px-3 py-2">
+                        @profiles.Count Players
+                    </span>
+                </div>
+            </div>
+
+            <div class="card-body p-0">
+
+                @if (!profiles.Any())
+                {
+                    <div class="text-center py-5">
+                        <i class="bi bi-people players-empty-icon"></i>
+                        <h5 class="mt-3">No Players Found</h5>
+                        <p class="text-secondary">
+                            There are no registered player profiles yet.
+                        </p>
+
+                        <button class="btn btn-success"
+                                @onclick="AddPlayerPage">
+                            <i class="bi bi-person-plus me-2"></i>
+                            Add First Player
+                        </button>
+                    </div>
+                }
+                else
+                {
+                    <div class="table-responsive">
+                        <table class="table table-dark table-hover align-middle mb-0 players-table">
+
+                            <thead>
+                                <tr>
+                                    <th class="ps-4">PLAYER</th>
+                                    <th>TEAM</th>
+                                    <th>POSITION</th>
+                                    <th>JERSEY</th>
+                                    <th class="text-end pe-4">ACTIONS</th>
+                                </tr>
+                            </thead>
+
+                            <tbody>
+                                @foreach (var profile in profiles)
+                                {
+                                    <tr>
+                                        <td class="ps-4">
+                                            <div class="d-flex align-items-center gap-3">
+                                                <div class="player-avatar">
+                                                    <i class="bi bi-person-fill"></i>
+                                                </div>
+
+                                                <div>
+                                                    <div class="fw-semibold">
+                                                        @profile.UserName
+                                                    </div>
+                                                    <small class="text-secondary">
+                                                        Player ID: @profile.UserId
+                                                    </small>
+                                                </div>
+                                            </div>
+                                        </td>
+
+                                        <td>
+                                            @if (string.IsNullOrWhiteSpace(profile.TeamName))
+                                            {
+                                                <span class="team-unassigned">
+                                                    <i class="bi bi-dash-circle me-1"></i>
+                                                    No Team
+                                                </span>
+                                            }
+                                            else
+                                            {
+                                                <span class="team-badge">
+                                                    <i class="bi bi-shield-fill me-2"></i>
+                                                    @profile.TeamName
+                                                </span>
+                                            }
+                                        </td>
+
+                                        <td>
+                                            <span class="position-badge">
+                                                @profile.PlayerPosition
+                                            </span>
+                                        </td>
+
+                                        <td>
+                                            <span class="jersey-number">
+                                                #@profile.JerseyNumber
+                                            </span>
+                                        </td>
+
+                                        <td class="text-end pe-4">
+                                            <button class="btn btn-outline-success btn-sm players-view-btn"
+                                                    @onclick="() => ViewProfile(profile.UserId)">
+                                                <i class="bi bi-eye me-1"></i>
+                                                View Profile
+                                            </button>
+                                        </td>
+                                    </tr>
+                                }
+                            </tbody>
+
+                        </table>
+                    </div>
+                }
+
+            </div>
+
+            @if (profiles.Any())
+            {
+                <div class="card-footer bg-transparent border-secondary px-4 py-3">
+                    <small class="text-secondary">
+                        <i class="bi bi-info-circle me-2"></i>
+                        Showing all registered player profiles.
+                    </small>
+                </div>
+            }
+
+        </div>
+    }
+</div>
 
 @code {
     private List<PlayerProfilesDto> profiles = new();
     private bool isLoading = true;
-    private string errorMessage;
+    private string? errorMessage;
 
     private async Task LoadPlayers()
     {
-        profiles = await http.GetFromJsonAsync<List<PlayerProfilesDto>>("https://localhost:44374/api/PlayerProfiles") ?? new();
+        isLoading = true;
+        errorMessage = null;
+
+        try
+        {
+            profiles = await http.GetFromJsonAsync<List<PlayerProfilesDto>>(
+                "https://localhost:44374/api/PlayerProfiles"
+            ) ?? new();
+        }
+        catch (HttpRequestException)
+        {
+            errorMessage = "Unable to load players. Please try again.";
+        }
+        finally
+        {
+            isLoading = false;
+        }
     }
 
     private void ViewProfile(int id)
@@ -98,20 +275,9 @@ else
     {
         navigation.NavigateTo("/players/add-profile");
     }
+
     protected override async Task OnInitializedAsync()
     {
-        try
-        {
-            await LoadPlayers();
-        }
-        catch (HttpRequestException)
-        {
-            errorMessage = "Unable to load players. Please try again.";
-        }
-
-        finally
-        {
-            isLoading = false;
-        }
+        await LoadPlayers();
     }
 }

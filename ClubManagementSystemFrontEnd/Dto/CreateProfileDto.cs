@@ -2,8 +2,6 @@
 
 public class CreateProfileDto
 {
-    [Range(1, int.MaxValue, ErrorMessage = "Please select a player.")]
-    public int UserId { get; set; }
 
     [Required(ErrorMessage = "Please select a player position.")]
     public string PlayerPosition { get; set; } = string.Empty;
