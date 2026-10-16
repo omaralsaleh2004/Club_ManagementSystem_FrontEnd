@@ -1,4 +1,5 @@
 ﻿@page "/players"
+@using System.Net.Http.Json
 @using ClubManagementSystemFrontEnd.Dto
 @using Microsoft.AspNetCore.Components.Authorization
 @inject HttpClient http
@@ -21,15 +22,15 @@
                 View registered players and their profiles.
             </p>
         </div>
+
         <AuthorizeView Roles="Player">
             <Authorized>
                 <button class="btn btn-success players-add-btn"
                         @onclick="AddPlayerPage">
                     <i class="bi bi-person-plus-fill me-2"></i>
-                    Add Player
+                    Create Profile
                 </button>
             </Authorized>
-
         </AuthorizeView>
     </div>
 
@@ -37,7 +38,7 @@
     {
         <div class="card bg-dark border-secondary text-center py-5">
             <div class="spinner-border text-success mx-auto"></div>
-            <p class="text-secondary mt-3 mb-0">Loading players...</p>
+            <p class="text-light mt-3 mb-0">Loading players...</p>
         </div>
     }
     else if (errorMessage != null)
@@ -62,7 +63,7 @@
                     <div class="card-body d-flex justify-content-between align-items-center">
                         <div>
                             <p class="text-secondary mb-2">Total Players</p>
-                            <h2 class="fw-bold mb-0">@profiles.Count</h2>
+                            <h2 class="fw-bold mb-0">@totalCount</h2>
                         </div>
 
                         <div class="players-stat-icon">
@@ -121,7 +122,7 @@
                     </div>
 
                     <span class="badge bg-success bg-opacity-25 text-success px-3 py-2">
-                        @profiles.Count Players
+                        @totalCount Players
                     </span>
                 </div>
             </div>
@@ -132,16 +133,22 @@
                 {
                     <div class="text-center py-5">
                         <i class="bi bi-people players-empty-icon"></i>
+
                         <h5 class="mt-3">No Players Found</h5>
+
                         <p class="text-secondary">
                             There are no registered player profiles yet.
                         </p>
 
-                        <button class="btn btn-success"
-                                @onclick="AddPlayerPage">
-                            <i class="bi bi-person-plus me-2"></i>
-                            Add First Player
-                        </button>
+                        <AuthorizeView Roles="Player">
+                            <Authorized>
+                                <button class="btn btn-success"
+                                        @onclick="AddPlayerPage">
+                                    <i class="bi bi-person-plus me-2"></i>
+                                    Create Proifle
+                                </button>
+                            </Authorized>
+                        </AuthorizeView>
                     </div>
                 }
                 else
@@ -162,7 +169,7 @@
                             <tbody>
                                 @foreach (var profile in profiles)
                                 {
-                                    <tr>
+                                    <tr @key="profile.Id">
                                         <td class="ps-4">
                                             <div class="d-flex align-items-center gap-3">
                                                 <div class="player-avatar">
@@ -173,6 +180,7 @@
                                                     <div class="fw-semibold">
                                                         @profile.UserName
                                                     </div>
+
                                                     <small class="text-secondary">
                                                         Player ID: @profile.UserId
                                                     </small>
@@ -226,13 +234,40 @@
 
             </div>
 
-            @if (profiles.Any())
+            <!-- Pagination -->
+            @if (totalCount > 0)
             {
-                <div class="card-footer bg-transparent border-secondary px-4 py-3">
-                    <small class="text-secondary">
-                        <i class="bi bi-info-circle me-2"></i>
-                        Showing all registered player profiles.
-                    </small>
+                <div class="card-footer bg-transparent border-secondary px-4 py-4">
+                    <div class="d-flex justify-content-between align-items-center flex-wrap gap-3">
+
+                        <small class="text-secondary">
+                            Showing @pageNumber
+                            to @profiles.Count
+                            of @totalCount players
+                        </small>
+
+                        <div class="d-flex align-items-center gap-2">
+
+                            <button class="btn btn-outline-light btn-sm"
+                                    disabled="@(!hasPreviousPage || isLoading)"
+                                    @onclick="PreviousPage">
+                                <i class="bi bi-chevron-left me-1"></i>
+                                Previous
+                            </button>
+
+                            <span class="text-light small text-nowrap">
+                                Page @pageNumber of @totalPages
+                            </span>
+
+                            <button class="btn btn-outline-success btn-sm"
+                                    disabled="@(!hasNextPage || isLoading)"
+                                    @onclick="NextPage">
+                                Next
+                                <i class="bi bi-chevron-right ms-1"></i>
+                            </button>
+
+                        </div>
+                    </div>
                 </div>
             }
 
@@ -242,8 +277,17 @@
 
 @code {
     private List<PlayerProfilesDto> profiles = new();
+
     private bool isLoading = true;
     private string? errorMessage;
+
+    private int pageNumber = 1;
+    private int pageSize = 5;
+    private int totalCount;
+    private int totalPages;
+
+    private bool hasPreviousPage;
+    private bool hasNextPage;
 
     private async Task LoadPlayers()
     {
@@ -252,17 +296,57 @@
 
         try
         {
-            profiles = await http.GetFromJsonAsync<List<PlayerProfilesDto>>(
-                "https://localhost:44374/api/PlayerProfiles"
-            ) ?? new();
+            var result =
+                await http.GetFromJsonAsync<PagedResponse<PlayerProfilesDto>>(
+                    $"https://localhost:44374/api/PlayerProfiles?pageSize={pageSize}&pageNumber={pageNumber}"
+                );
+
+            if (result == null)
+            {
+                errorMessage = "The server returned an empty response.";
+                profiles = new();
+                totalCount = 0;
+                totalPages = 0;
+                hasPreviousPage = false;
+                hasNextPage = false;
+                return;
+            }
+
+            profiles = result.Items ?? new List<PlayerProfilesDto>();
+            totalCount = result.TotalCount;
+            totalPages = result.TotalPages;
+            hasPreviousPage = result.HasPreviousPage;
+            hasNextPage = result.HasNextPage;
         }
         catch (HttpRequestException)
         {
             errorMessage = "Unable to load players. Please try again.";
         }
+        catch (System.Text.Json.JsonException)
+        {
+            errorMessage = "The server returned an invalid players response.";
+        }
         finally
         {
             isLoading = false;
+        }
+    }
+
+    private async Task PreviousPage()
+    {
+        if (hasPreviousPage && !isLoading)
+        {
+            pageNumber--;
+            await LoadPlayers();
+        }
+    }
+
+    private async Task NextPage()
+    {
+        if (hasNextPage && !isLoading)
+        {
+            pageNumber++;
+            await LoadPlayers();
         }
     }
 

@@ -2,6 +2,7 @@
 @using Microsoft.AspNetCore.Components.Authorization
 @inherits LayoutComponentBase
 @inject AuthenticationStateProvider AuthProvider
+@inject NavigationManager Navigation
 
 <div class="club-layout">
 
@@ -14,7 +15,10 @@
     <aside class="club-sidebar @(sidebarOpen ? "sidebar-open" : "sidebar-closed")">
 
         <div class="sidebar-brand">
-            <NavLink href="/" class="brand-link" Match="NavLinkMatch.All">
+            <button type="button"
+                    class="brand-link"
+                    @onclick='() => NavigateTo("/")'>
+
                 <div class="brand-logo">
                     <i class="bi bi-trophy-fill"></i>
                 </div>
@@ -23,7 +27,8 @@
                     <span class="brand-title">Club Manager</span>
                     <span class="brand-subtitle">FOOTBALL MANAGEMENT</span>
                 </div>
-            </NavLink>
+
+            </button>
         </div>
 
         <div class="sidebar-navigation">
@@ -32,64 +37,76 @@
 
             <nav class="nav flex-column sidebar-nav">
 
-                <NavLink href="/" Match="NavLinkMatch.All"
-                         class="nav-link" ActiveClass="active">
+                <button type="button"
+                        class="sidebar-nav-button @(IsActive("/") ? "active" : "")"
+                        @onclick='() => NavigateTo("/")'>
                     <i class="bi bi-grid-1x2-fill"></i>
                     <span>Dashboard</span>
-                </NavLink>
+                </button>
 
-                <NavLink href="/teams" class="nav-link" ActiveClass="active">
+                <button type="button"
+                        class="sidebar-nav-button @(IsActive("/teams") ? "active" : "")"
+                        @onclick='() => NavigateTo("/teams")'>
                     <i class="bi bi-shield-fill"></i>
                     <span>Teams</span>
-                </NavLink>
+                </button>
 
-                <NavLink href="/matches" class="nav-link" ActiveClass="active">
+                <button type="button"
+                        class="sidebar-nav-button @(IsActive("/matches") ? "active" : "")"
+                        @onclick='() => NavigateTo("/matches")'>
                     <i class="bi bi-calendar-event-fill"></i>
                     <span>Matches</span>
-                </NavLink>
+                </button>
 
-                <NavLink href="/players" class="nav-link" ActiveClass="active">
+                <button type="button"
+                        class="sidebar-nav-button @(IsActive("/players") ? "active" : "")"
+                        @onclick='() => NavigateTo("/players")'>
                     <i class="bi bi-people-fill"></i>
                     <span>Players</span>
-                </NavLink>
+                </button>
 
                 <AuthorizeView Roles="Player">
-                    <Authorize>
-                        <NavLink href="/my-profile" class="nav-link" ActiveClass="active">
-                            <i class="bi bi-people-fill"></i>
+                    <Authorized>
+                        <button type="button"
+                                class="sidebar-nav-button @(IsActive("/my-profile") ? "active" : "")"
+                                @onclick='() => NavigateTo("/my-profile")'>
+                            <i class="bi bi-person-badge-fill"></i>
                             <span>My Profile</span>
-                        </NavLink>
-                    </Authorize>
+                        </button>
+                    </Authorized>
                 </AuthorizeView>
+
             </nav>
 
             <AuthorizeView Roles="Admin,Coach">
-                <div class="sidebar-section-label sidebar-section-spaced">
-                    QUICK ACTIONS
-                </div>
+                <Authorized>
+                    <div class="sidebar-section-label sidebar-section-spaced">
+                        QUICK ACTIONS
+                    </div>
+                </Authorized>
             </AuthorizeView>
 
             <nav class="nav flex-column sidebar-nav">
 
                 <AuthorizeView Roles="Admin,Coach">
                     <Authorized>
-                        <NavLink href="/matches/create"
-                                 class="nav-link sidebar-action-link"
-                                 ActiveClass="active">
+                        <button type="button"
+                                class="sidebar-nav-button sidebar-action-button @(IsActive("/matches/create") ? "active" : "")"
+                                @onclick='() => NavigateTo("/matches/create")'>
                             <i class="bi bi-plus-circle"></i>
                             <span>Create Match</span>
-                        </NavLink>
+                        </button>
                     </Authorized>
                 </AuthorizeView>
 
                 <AuthorizeView Roles="Admin">
                     <Authorized>
-                        <NavLink href="/teams/create"
-                                 class="nav-link sidebar-action-link"
-                                 ActiveClass="active">
+                        <button type="button"
+                                class="sidebar-nav-button sidebar-action-button @(IsActive("/teams/create") ? "active" : "")"
+                                @onclick='() => NavigateTo("/teams/create")'>
                             <i class="bi bi-plus-square"></i>
                             <span>Create Team</span>
-                        </NavLink>
+                        </button>
                     </Authorized>
                 </AuthorizeView>
 
@@ -134,6 +151,7 @@
         <header class="club-topbar">
 
             <div class="topbar-left">
+
                 <button type="button"
                         class="sidebar-toggle"
                         @onclick="ToggleSidebar"
@@ -146,6 +164,7 @@
                     <h5>Football Club Dashboard</h5>
                     <p>Manage your club in one place</p>
                 </div>
+
             </div>
 
             <div class="topbar-right">
@@ -157,20 +176,23 @@
 
                 <AuthorizeView Roles="Player,Coach,Admin">
                     <Authorized>
-                        <NavLink href="/" Match="NavLinkMatch.All"
-                                 class="topbar-dashboard-btn">
+                        <button type="button"
+                                class="topbar-action-button"
+                                @onclick='() => NavigateTo("/")'>
                             <i class="bi bi-house-door-fill"></i>
                             <span>Dashboard</span>
-                        </NavLink>
+                        </button>
                     </Authorized>
                 </AuthorizeView>
 
                 <AuthorizeView>
                     <NotAuthorized>
-                        <NavLink href="/login" class="topbar-dashboard-btn">
+                        <button type="button"
+                                class="topbar-action-button"
+                                @onclick='() => NavigateTo("/login")'>
                             <i class="bi bi-box-arrow-in-right"></i>
                             <span>Login</span>
-                        </NavLink>
+                        </button>
                     </NotAuthorized>
                 </AuthorizeView>
 
@@ -203,6 +225,27 @@
     private void ToggleSidebar()
     {
         sidebarOpen = !sidebarOpen;
+    }
+
+    private void NavigateTo(string url)
+    {
+        Navigation.NavigateTo(url);
+    }
+
+    private bool IsActive(string path)
+    {
+        var relativePath = Navigation.ToBaseRelativePath(Navigation.Uri);
+        var currentPath = "/" + relativePath.Split('?', '#')[0].Trim('/');
+
+        if (currentPath == "//")
+        {
+            currentPath = "/";
+        }
+
+        return string.Equals(
+            currentPath,
+            path,
+            StringComparison.OrdinalIgnoreCase);
     }
 
     protected override async Task OnInitializedAsync()

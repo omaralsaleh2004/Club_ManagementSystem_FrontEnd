@@ -1,138 +1,358 @@
+
+/* ================================
+   Players Page
+================================ */
+
 .players-page {
+    color: #f1f5f9;
     min-height: 100%;
 }
 
+    /* ================================
+   Page Header
+================================ */
+
+    .players-page h1,
+    .players-page h2,
+    .players-page h5,
+    .players-page h6 {
+        color: #f1f5f9;
+    }
+
+    .players-page .text-white-50 {
+        color: #9ca8b8 !important;
+    }
+
+    .players-page .text-secondary {
+        color: #9ca8b8 !important;
+    }
+
 .players-eyebrow {
-    color: #39d98a;
-    font-size: 0.75rem;
+    color: #22c55e;
+    font-size: 0.78rem;
     font-weight: 700;
-    letter-spacing: 2px;
+    letter-spacing: 0.08em;
 }
 
-.players-add-btn {
-    padding: 11px 20px;
-    font-weight: 600;
-    border-radius: 8px;
-    box-shadow: 0 4px 14px rgba(25, 135, 84, 0.15);
+/* ================================
+   Cards
+================================ */
+
+.players-page .card {
+    background-color: #151a22;
+    border: 1px solid #303946;
+    border-radius: 14px;
+    color: #f1f5f9;
 }
+
+.players-page .card-header {
+    background-color: #1b222d;
+    border-bottom: 1px solid #303946;
+    color: #f1f5f9;
+}
+
+.players-page .card-body {
+    color: #f1f5f9;
+}
+
+.players-page .card-footer {
+    background-color: #151a22;
+    border-top: 1px solid #303946;
+    color: #f1f5f9;
+}
+
+/* ================================
+   Statistics
+================================ */
 
 .players-stat-card {
-    border-radius: 12px;
-    transition: border-color 0.2s ease, transform 0.2s ease;
+    transition: border-color 0.2s ease;
 }
 
     .players-stat-card:hover {
-        border-color: #198754 !important;
-        transform: translateY(-3px);
+        border-color: #465363;
     }
 
 .players-stat-icon {
+    width: 58px;
+    height: 58px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    border-radius: 14px;
+    background-color: rgba(34, 197, 94, 0.12);
+    color: #22c55e;
+    font-size: 1.6rem;
+}
+
+/* ================================
+   Buttons
+================================ */
+
+.players-page .btn {
+    border-radius: 10px;
+    font-weight: 500;
+    transition: background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease, transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.players-page .btn-success {
+    background-color: var(--team-green);
+    border-color: var(--team-green);
+    color: #07130b;
+    font-weight: 700;
+}
+
+    .players-page .btn-success:hover {
+        background-color: #16a34a;
+        border-color: #16a34a;
+        color: #ffffff;
+    }
+
+.players-page .btn-outline-success {
+    color: #22c55e;
+    border-color: #22c55e;
+}
+
+    .players-page .btn-outline-success:hover:not(:disabled) {
+        background-color: #22c55e;
+        border-color: #22c55e;
+        color: #08120b;
+    }
+
+.players-page .btn-outline-light {
+    color: #cbd5e1;
+    border-color: #475569;
+}
+
+    .players-page .btn-outline-light:hover:not(:disabled) {
+        background-color: #303946;
+        border-color: #64748b;
+        color: #ffffff;
+    }
+
+.players-page .btn:disabled {
+    opacity: 0.4;
+    cursor: not-allowed;
+}
+
+.players-add-btn {
+    border-radius: 9px;
+}
+
+/* ================================
+   Players Table
+================================ */
+
+.players-page .players-table {
+    --bs-table-bg: transparent;
+    --bs-table-color: #e2e8f0;
+    --bs-table-border-color: #303946;
+    --bs-table-hover-bg: #1b222d;
+    --bs-table-hover-color: #ffffff;
+    margin-bottom: 0;
+}
+
+    .players-page .players-table thead th {
+        padding-top: 1rem;
+        padding-bottom: 1rem;
+        background-color: #1b222d;
+        color: #9ca8b8;
+        border-bottom: 1px solid #303946;
+        font-size: 0.75rem;
+        font-weight: 700;
+        letter-spacing: 0.06em;
+        white-space: nowrap;
+    }
+
+    .players-page .players-table tbody td {
+        padding-top: 1rem;
+        padding-bottom: 1rem;
+        color: #e2e8f0;
+        border-color: #303946;
+        vertical-align: middle;
+    }
+
+    .players-page .players-table tbody tr:last-child td {
+        border-bottom: 0;
+    }
+
+/* ================================
+   Player Avatar
+================================ */
+
+.player-avatar {
     width: 48px;
     height: 48px;
     display: flex;
     align-items: center;
     justify-content: center;
+    flex-shrink: 0;
     border-radius: 12px;
-    background: rgba(25, 135, 84, 0.15);
-    color: #39d98a;
-    font-size: 1.4rem;
+    background-color: rgba(34, 197, 94, 0.12);
+    color: #22c55e;
+    font-size: 1.5rem;
 }
 
-.players-card {
-    border-radius: 12px;
-    overflow: hidden;
+.player-name {
+    color: #f1f5f9;
 }
 
-.players-table thead th {
-    padding-top: 17px;
-    padding-bottom: 17px;
-    color: #929ba6;
-    font-size: 0.72rem;
-    font-weight: 700;
-    letter-spacing: 1px;
-    white-space: nowrap;
-    border-bottom-color: #343a40;
-}
-
-.players-table tbody td {
-    padding-top: 17px;
-    padding-bottom: 17px;
-    border-bottom-color: #292f35;
-}
-
-.players-table tbody tr:last-child td {
-    border-bottom: none;
-}
-
-.player-avatar {
-    width: 42px;
-    height: 42px;
-    min-width: 42px;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    background: rgba(25, 135, 84, 0.15);
-    color: #39d98a;
-    border: 1px solid rgba(25, 135, 84, 0.3);
-    border-radius: 10px;
-    font-size: 1.2rem;
-}
+/* ================================
+   Team Badge
+================================ */
 
 .team-badge {
-    display: inline-block;
-    padding: 7px 10px;
-    border-radius: 6px;
-    background: rgba(25, 135, 84, 0.12);
-    color: #72e6ad;
-    font-size: 0.85rem;
+    display: inline-flex;
+    align-items: center;
+    padding: 0.5rem 0.65rem;
+    border-radius: 7px;
+    background-color: rgba(34, 197, 94, 0.1);
+    color: #22c55e;
+    font-size: 0.82rem;
     white-space: nowrap;
 }
 
 .team-unassigned {
-    color: #929ba6;
+    color: #9ca8b8;
     font-size: 0.85rem;
+    white-space: nowrap;
 }
+
+/* ================================
+   Position Badge
+================================ */
 
 .position-badge {
     display: inline-block;
-    padding: 6px 10px;
-    background: #292f35;
-    border: 1px solid #3c434a;
-    border-radius: 6px;
-    color: #d4d9de;
+    padding: 0.45rem 0.65rem;
+    border: 1px solid #303946;
+    border-radius: 7px;
+    background-color: #1b222d;
+    color: #e2e8f0;
     font-size: 0.82rem;
 }
 
+/* ================================
+   Jersey Number
+================================ */
+
 .jersey-number {
-    color: #f1f3f5;
+    display: inline-block;
+    min-width: 38px;
+    padding: 0.45rem 0.55rem;
+    border-radius: 7px;
+    background-color: rgba(34, 197, 94, 0.1);
+    color: #22c55e;
     font-weight: 700;
-    font-size: 1rem;
+    text-align: center;
+    font-variant-numeric: tabular-nums;
 }
+
+/* ================================
+   View Profile Button
+================================ */
 
 .players-view-btn {
     white-space: nowrap;
-    border-radius: 6px;
 }
+
+/* ================================
+   Player Count Badge
+================================ */
+
+.players-count-badge {
+    background-color: rgba(34, 197, 94, 0.1);
+    border: 1px solid rgba(34, 197, 94, 0.35);
+    color: #22c55e;
+    font-weight: 600;
+}
+
+/* ================================
+   Empty State
+================================ */
 
 .players-empty-icon {
+    color: #22c55e;
     font-size: 3rem;
-    color: #39d98a;
 }
 
-.players-card .card-footer {
-    border-top-color: #343a40;
+/* ================================
+   Pagination
+================================ */
+
+.players-page .border-top {
+    border-color: #303946 !important;
 }
 
-@media (max-width: 576px) {
-    .players-add-btn {
-        width: 100%;
+.players-page .border-secondary {
+    border-color: #303946 !important;
+}
+
+/* Keep pagination controls consistent with Teams */
+.players-page .btn-outline-light.btn-sm,
+.players-page .btn-outline-success.btn-sm {
+    min-height: 32px;
+    white-space: nowrap;
+}
+
+/* ================================
+   Loading
+================================ */
+
+.players-page .spinner-border {
+    width: 2rem;
+    height: 2rem;
+}
+
+/* ================================
+   Error Alert
+================================ */
+
+.players-page .alert-danger {
+    background-color: #151a22;
+    border: 1px solid #7f1d1d;
+    border-radius: 12px;
+    color: #fca5a5;
+}
+
+/* ================================
+   Responsive
+================================ */
+
+@media (max-width: 768px) {
+    .players-page .players-table {
+        min-width: 700px;
     }
 
-    .players-table tbody td {
-        padding: 13px;
+    .players-page .card-body.p-4 {
+        padding: 1rem !important;
     }
 
-    .players-table thead th {
-        padding: 13px;
+    .players-page .card-header.p-4 {
+        padding: 1rem !important;
+    }
+
+    .players-page .card-footer.px-4 {
+        padding-left: 1rem !important;
+        padding-right: 1rem !important;
+    }
+
+    .players-stat-icon {
+        width: 48px;
+        height: 48px;
+        font-size: 1.35rem;
+    }
+}
+
+@media (max-width: 480px) {
+    .players-page .players-card-footer,
+    .players-page .card-footer {
+        align-items: flex-start;
+    }
+
+    .players-page .players-view-btn {
+        font-size: 0.75rem;
+        padding: 0.35rem 0.5rem;
     }
 }
