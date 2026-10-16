@@ -16,8 +16,7 @@
     {
         <div class="card border-secondary rounded-4">
             <div class="card-body text-center py-5">
-                <div class="spinner-border text-success mb-3"
-                     role="status">
+                <div class="spinner-border text-success mb-3" role="status">
                     <span class="visually-hidden">Loading...</span>
                 </div>
 
@@ -51,7 +50,6 @@
     {
         <!-- Page Header -->
         <div class="d-flex justify-content-between align-items-center flex-wrap gap-3 mb-4">
-
             <div>
                 <div class="d-flex align-items-center gap-2 mb-2">
                     <span class="rounded-pill bg-success bg-opacity-10 text-success px-3 py-2 small fw-semibold">
@@ -60,13 +58,10 @@
                     </span>
 
                     <i class="bi bi-chevron-right text-white-50 small"></i>
-
                     <span class="text-white-50 small">Teams</span>
                 </div>
 
-                <h2 class="fw-bold text-white mb-2">
-                    Team Directory
-                </h2>
+                <h2 class="fw-bold text-white mb-2">Team Directory</h2>
 
                 <p class="text-white-50 mb-0">
                     Manage your football teams, explore team information,
@@ -84,18 +79,15 @@
                     </button>
                 </Authorized>
             </AuthorizeView>
-
         </div>
 
         <!-- Statistics -->
         <div class="row g-3 mb-4">
 
-            <!-- Total Teams -->
             <div class="col-12 col-md-6">
                 <div class="card h-100">
                     <div class="card-body p-4">
                         <div class="d-flex justify-content-between align-items-center">
-
                             <div>
                                 <div class="text-white-50 small fw-semibold mb-3">
                                     REGISTERED TEAMS
@@ -115,18 +107,15 @@
                                  style="width: 68px; height: 68px;">
                                 <i class="bi bi-shield-fill text-success fs-2"></i>
                             </div>
-
                         </div>
                     </div>
                 </div>
             </div>
 
-            <!-- Total Matches -->
             <div class="col-12 col-md-6">
                 <div class="card h-100">
                     <div class="card-body p-4">
                         <div class="d-flex justify-content-between align-items-center">
-
                             <div>
                                 <div class="text-white-50 small fw-semibold mb-3">
                                     TOTAL MATCHES
@@ -146,7 +135,6 @@
                                  style="width: 68px; height: 68px;">
                                 <i class="bi bi-trophy-fill text-warning fs-2"></i>
                             </div>
-
                         </div>
                     </div>
                 </div>
@@ -157,10 +145,8 @@
         <!-- Team Directory -->
         <div class="card overflow-hidden">
 
-            <!-- Directory Header -->
             <div class="card-header p-4">
                 <div class="d-flex justify-content-between align-items-center flex-wrap gap-3">
-
                     <div class="d-flex align-items-center gap-3">
                         <div class="rounded-3 bg-success bg-opacity-10 d-flex align-items-center justify-content-center"
                              style="width: 48px; height: 48px;">
@@ -168,10 +154,7 @@
                         </div>
 
                         <div>
-                            <h5 class="text-white fw-bold mb-1">
-                                All Teams
-                            </h5>
-
+                            <h5 class="text-white fw-bold mb-1">All Teams</h5>
                             <p class="text-white-50 small mb-0">
                                 Browse and manage registered teams.
                             </p>
@@ -180,19 +163,17 @@
 
                     <span class="badge rounded-pill bg-success bg-opacity-10 text-success border border-success px-3 py-2">
                         <i class="bi bi-collection me-1"></i>
-                        @FilteredTeams.Count
-                        @(FilteredTeams.Count == 1 ? "Team" : "Teams")
+                        @totalCount @(totalCount == 1 ? "Team" : "Teams")
                     </span>
-
                 </div>
             </div>
 
             <div class="card-body p-4">
 
-                <!-- Search and Sorting -->
+                <!-- Search and Refresh -->
                 <div class="row g-3 mb-4">
 
-                    <div class="col-12 col-lg-6">
+                    <div class="col-12 col-lg-9">
                         <label class="form-label text-white-50 small fw-semibold">
                             SEARCH TEAMS
                         </label>
@@ -206,24 +187,12 @@
                                    class="form-control shadow-none"
                                    placeholder="Search by team name or description..."
                                    @bind="searchTerm"
-                                   @bind:event="oninput" />
+                                   @bind:event="oninput"
+                                   @bind:after="OnSearchChanged" />
                         </div>
                     </div>
 
-                    <div class="col-8 col-lg-3">
-                        <label class="form-label text-white-50 small fw-semibold">
-                            SORT BY
-                        </label>
-
-                        <select class="form-select shadow-none"
-                                @bind="sortOrder">
-                            <option value="name">Name A-Z</option>
-                            <option value="newest">Newest first</option>
-                            <option value="oldest">Oldest first</option>
-                        </select>
-                    </div>
-
-                    <div class="col-4 col-lg-3">
+                    <div class="col-12 col-lg-3">
                         <label class="form-label text-white-50 small fw-semibold">
                             &nbsp;
                         </label>
@@ -241,33 +210,20 @@
                 <!-- Teams Table -->
                 <div class="table-responsive">
                     <table class="table table-dark table-hover align-middle mb-0">
-
                         <thead>
                             <tr>
-                                <th class="py-3 ps-3">
-                                    TEAM
-                                </th>
-
-                                <th class="py-3">
-                                    DESCRIPTION
-                                </th>
-
-                                <th class="py-3">
-                                    TEAM ID
-                                </th>
-
-                                <th class="py-3 text-end pe-3">
-                                    ACTIONS
-                                </th>
+                                <th class="py-3 ps-3">TEAM</th>
+                                <th class="py-3">DESCRIPTION</th>
+                                <th class="py-3">TEAM ID</th>
+                                <th class="py-3 text-end pe-3">ACTIONS</th>
                             </tr>
                         </thead>
 
                         <tbody>
-                            @if (FilteredTeams.Count == 0)
+                            @if (teams.Count == 0)
                             {
                                 <tr>
                                     <td colspan="4" class="text-center py-5">
-
                                         <div class="rounded-circle bg-success bg-opacity-10 d-flex align-items-center justify-content-center mx-auto mb-3"
                                              style="width: 76px; height: 76px;">
                                             <i class="bi bi-shield text-success fs-1"></i>
@@ -280,15 +236,11 @@
                                         <p class="text-white-50 small mb-3">
                                             @if (string.IsNullOrWhiteSpace(searchTerm))
                                             {
-                                                <text>
-                                                    Create your first team to get started.
-                                                </text>
+                                                <text>Create your first team to get started.</text>
                                             }
                                             else
                                             {
-                                                <text>
-                                                    Try a different search term.
-                                                </text>
+                                                <text>Try a different search term.</text>
                                             }
                                         </p>
 
@@ -314,21 +266,18 @@
                                                 Clear Search
                                             </button>
                                         }
-
                                     </td>
                                 </tr>
                             }
                             else
                             {
-                                @foreach (var team in FilteredTeams)
+                                @foreach (var team in teams)
                                 {
                                     <tr>
-
                                         <!-- Team Information -->
                                         <td class="ps-3 py-3">
                                             <div class="d-flex align-items-center gap-3"
                                                  style="min-width: 190px;">
-
                                                 <div class="rounded-3 bg-success bg-opacity-10 d-flex align-items-center justify-content-center flex-shrink-0"
                                                      style="width: 48px; height: 48px;">
                                                     <i class="bi bi-shield-fill text-success fs-4"></i>
@@ -338,12 +287,10 @@
                                                     <div class="fw-semibold text-white mb-1">
                                                         @team.TeamName
                                                     </div>
-
                                                     <small class="text-white-50">
                                                         Football Team
                                                     </small>
                                                 </div>
-
                                             </div>
                                         </td>
 
@@ -385,7 +332,6 @@
 
                                                 <AuthorizeView Roles="Admin">
                                                     <Authorized>
-
                                                         <button type="button"
                                                                 class="btn btn-outline-warning btn-sm px-3"
                                                                 title="Edit team"
@@ -401,9 +347,9 @@
                                                             <i class="bi bi-trash3 me-1"></i>
                                                             Delete
                                                         </button>
-
                                                     </Authorized>
                                                 </AuthorizeView>
+
                                                 <AuthorizeView Roles="Player">
                                                     <Authorized>
                                                         @if (currentUser?.TeamId == team.Id)
@@ -422,9 +368,9 @@
                                                         }
                                                     </Authorized>
                                                 </AuthorizeView>
+
                                             </div>
                                         </td>
-
                                     </tr>
                                 }
                             }
@@ -434,33 +380,59 @@
 
                 <!-- Directory Footer -->
                 <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 border-top pt-3 mt-3">
-
                     <small class="text-white-50">
                         <i class="bi bi-list-ul me-1"></i>
                         Showing
-                        <span class="text-white fw-semibold">@FilteredTeams.Count</span>
-                        of
                         <span class="text-white fw-semibold">@teams.Count</span>
+                        of
+                        <span class="text-white fw-semibold">@totalCount</span>
                         teams
                     </small>
 
-                    @if (!string.IsNullOrWhiteSpace(searchTerm))
-                    {
-                        <button type="button"
-                                class="btn btn-link btn-sm text-success text-decoration-none p-0"
-                                @onclick="ClearSearch">
-                            <i class="bi bi-x-circle me-1"></i>
-                            Clear search
-                        </button>
-                    }
+                    <div class="d-flex align-items-center flex-wrap gap-2">
+                        @if (!string.IsNullOrWhiteSpace(searchTerm))
+                        {
+                            <button type="button"
+                                    class="btn btn-link btn-sm text-success text-decoration-none p-0 me-3"
+                                    @onclick="ClearSearch">
+                                <i class="bi bi-x-circle me-1"></i>
+                                Clear search
+                            </button>
+                        }
 
+                        @if (totalPages > 0)
+                        {
+                            <span class="text-white-50 small me-2">
+                                Page @pageNumber of @totalPages
+                            </span>
+
+                            <button type="button"
+                                    class="btn btn-outline-light btn-sm"
+                                    disabled="@(!hasPreviousPage || isLoading)"
+                                    @onclick="PreviousPage">
+                                <i class="bi bi-chevron-left me-1"></i>
+                                Previous
+                            </button>
+
+                            <button type="button"
+                                    class="btn btn-outline-success btn-sm"
+                                    disabled="@(!hasNextPage || isLoading)"
+                                    @onclick="NextPage">
+                                Next
+                                <i class="bi bi-chevron-right ms-1"></i>
+                            </button>
+                        }
+                    </div>
                 </div>
+
             </div>
         </div>
     }
 </div>
 
 @code {
+    private const int PageSize = 5;
+
     private List<TeamsDto> teams = new();
     private DashboardStatsDto stats = new();
     private CurrentUserDto currentUser = new();
@@ -468,22 +440,13 @@
     private bool isLoading = true;
     private string? errorMessage;
     private string searchTerm = string.Empty;
-    private string sortOrder = "name";
 
-    private List<TeamsDto> FilteredTeams =>
-        (sortOrder switch
-        {
-            "newest" => teams.OrderByDescending(t => t.Id),
-            "oldest" => teams.OrderBy(t => t.Id),
-            _ => teams.OrderBy(t => t.TeamName)
-        })
-        .Where(team =>
-            string.IsNullOrWhiteSpace(searchTerm) ||
-            (team.TeamName?.Contains(
-                searchTerm, StringComparison.OrdinalIgnoreCase) ?? false) ||
-            (team.Description?.Contains(
-                searchTerm, StringComparison.OrdinalIgnoreCase) ?? false))
-        .ToList();
+    // Pagination information returned by the backend
+    private int pageNumber = 1;
+    private int totalCount;
+    private int totalPages;
+    private bool hasPreviousPage;
+    private bool hasNextPage;
 
     protected override async Task OnInitializedAsync()
     {
@@ -521,14 +484,67 @@
 
     private async Task LoadTeams()
     {
-        teams = await http.GetFromJsonAsync<List<TeamsDto>>(
-            "https://localhost:44374/api/Teams")
-            ?? new List<TeamsDto>();
+        var url =
+            $"https://localhost:44374/api/Teams" +
+            $"?pageNumber={pageNumber}" +
+            $"&pageSize={PageSize}" +
+            $"&search={Uri.EscapeDataString(searchTerm.Trim())}";
+
+        var response =
+            await http.GetFromJsonAsync<PagedResponse<TeamsDto>>(url);
+
+        teams = response?.Items ?? new List<TeamsDto>();
+
+        pageNumber = response?.PageNumber ?? 1;
+        totalCount = response?.TotalCount ?? 0;
+        totalPages = response?.TotalPages ?? 0;
+        hasPreviousPage = response?.HasPreviousPage ?? false;
+        hasNextPage = response?.HasNextPage ?? false;
     }
 
-    private void ClearSearch()
+    private async Task OnSearchChanged()
+    {
+        pageNumber = 1;
+        errorMessage = null;
+
+        try
+        {
+            await LoadTeams();
+        }
+        catch (HttpRequestException)
+        {
+            errorMessage =
+                "Unable to connect to the API. Check that the backend is running.";
+        }
+        catch (System.Text.Json.JsonException)
+        {
+            errorMessage = "The server returned an invalid response.";
+        }
+    }
+
+    private async Task PreviousPage()
+    {
+        if (!hasPreviousPage || isLoading)
+            return;
+
+        pageNumber--;
+        await LoadPage();
+    }
+
+    private async Task NextPage()
+    {
+        if (!hasNextPage || isLoading)
+            return;
+
+        pageNumber++;
+        await LoadPage();
+    }
+
+    private async Task ClearSearch()
     {
         searchTerm = string.Empty;
+        pageNumber = 1;
+        await LoadPage();
     }
 
     private void AddTeam()
@@ -557,9 +573,11 @@
 
         try
         {
-            var authState = await AuthStateProvider.GetAuthenticationStateAsync();
+            var authState =
+                await AuthStateProvider.GetAuthenticationStateAsync();
 
-            var token = authState.User.FindFirst("access_token")?.Value;
+            var token =
+                authState.User.FindFirst("access_token")?.Value;
 
             if (string.IsNullOrWhiteSpace(token))
             {
@@ -575,11 +593,9 @@
                 $"https://localhost:44374/api/Teams/{teamId}");
 
             request.Headers.Authorization =
-                new AuthenticationHeaderValue(
-                    "Bearer", token);
+                new AuthenticationHeaderValue("Bearer", token);
 
             var response = await http.SendAsync(request);
-
             var message = await response.Content.ReadAsStringAsync();
 
             if (response.IsSuccessStatusCode)
@@ -589,6 +605,9 @@
                     string.IsNullOrWhiteSpace(message)
                         ? "Team deleted successfully."
                         : message);
+
+                if (teams.Count == 1 && hasPreviousPage)
+                    pageNumber--;
 
                 await LoadTeams();
 
@@ -617,23 +636,30 @@
     {
         try
         {
-            var authState = await AuthStateProvider.GetAuthenticationStateAsync();
+            var authState =
+                await AuthStateProvider.GetAuthenticationStateAsync();
 
-            var token = authState.User.FindFirst("access_token")!.Value;
+            var token =
+                authState.User.FindFirst("access_token")?.Value;
 
             if (string.IsNullOrWhiteSpace(token))
             {
-                await JS.InvokeVoidAsync("alert", "Authentication token not found. Please log in again.");
+                await JS.InvokeVoidAsync(
+                    "alert",
+                    "Authentication token not found. Please log in again.");
+
                 return;
             }
 
-            var request = new HttpRequestMessage(HttpMethod.Post, $"https://localhost:44374/api/Teams/join/{teamId}");
+            var request = new HttpRequestMessage(
+                HttpMethod.Post,
+                $"https://localhost:44374/api/Teams/join/{teamId}");
 
-            request.Headers.Authorization = new AuthenticationHeaderValue("Bearer", token);
+            request.Headers.Authorization =
+                new AuthenticationHeaderValue("Bearer", token);
 
             var response = await http.SendAsync(request);
             var message = await response.Content.ReadAsStringAsync();
-
 
             if (response.IsSuccessStatusCode)
             {
@@ -645,6 +671,7 @@
 
                 await LoadTeams();
                 await GetCurrentUser();
+
                 stats = await http.GetFromJsonAsync<DashboardStatsDto>(
                     "https://localhost:44374/api/Dashboard/stats")
                     ?? new DashboardStatsDto();
@@ -658,34 +685,42 @@
                         : message);
             }
         }
-
         catch (HttpRequestException)
         {
-            await JS.InvokeVoidAsync("alert", "Unable to connect to server.");
+            await JS.InvokeVoidAsync(
+                "alert",
+                "Unable to connect to server.");
         }
-
     }
+
     private async Task LeaveTeam()
     {
         try
         {
-            var authState = await AuthStateProvider.GetAuthenticationStateAsync();
+            var authState =
+                await AuthStateProvider.GetAuthenticationStateAsync();
 
-            var token = authState.User.FindFirst("access_token")!.Value;
+            var token =
+                authState.User.FindFirst("access_token")?.Value;
 
             if (string.IsNullOrWhiteSpace(token))
             {
-                await JS.InvokeVoidAsync("alert", "Authentication token not found. Please log in again.");
+                await JS.InvokeVoidAsync(
+                    "alert",
+                    "Authentication token not found. Please log in again.");
+
                 return;
             }
 
-            var request = new HttpRequestMessage(HttpMethod.Delete, "https://localhost:44374/api/Teams/leave");
+            var request = new HttpRequestMessage(
+                HttpMethod.Delete,
+                "https://localhost:44374/api/Teams/leave");
 
-            request.Headers.Authorization = new AuthenticationHeaderValue("Bearer", token);
+            request.Headers.Authorization =
+                new AuthenticationHeaderValue("Bearer", token);
 
             var response = await http.SendAsync(request);
             var message = await response.Content.ReadAsStringAsync();
-
 
             if (response.IsSuccessStatusCode)
             {
@@ -697,6 +732,7 @@
 
                 await LoadTeams();
                 await GetCurrentUser();
+
                 stats = await http.GetFromJsonAsync<DashboardStatsDto>(
                     "https://localhost:44374/api/Dashboard/stats")
                     ?? new DashboardStatsDto();
@@ -710,36 +746,39 @@
                         : message);
             }
         }
-
         catch (HttpRequestException)
         {
-            await JS.InvokeVoidAsync("alert", "Unable to connect to server.");
+            await JS.InvokeVoidAsync(
+                "alert",
+                "Unable to connect to server.");
         }
-
     }
 
     public async Task GetCurrentUser()
     {
-        var authState = await AuthStateProvider.GetAuthenticationStateAsync();
+        var authState =
+            await AuthStateProvider.GetAuthenticationStateAsync();
 
-        var token = authState.User.FindFirst("access_token")?.Value;
+        var token =
+            authState.User.FindFirst("access_token")?.Value;
 
         if (string.IsNullOrWhiteSpace(token))
-        {
             return;
-        }
 
-        var request = new HttpRequestMessage(HttpMethod.Get, "https://localhost:44374/api/Users/Me");
+        var request = new HttpRequestMessage(
+            HttpMethod.Get,
+            "https://localhost:44374/api/Users/Me");
 
-        request.Headers.Authorization = new AuthenticationHeaderValue("Bearer", token);
+        request.Headers.Authorization =
+            new AuthenticationHeaderValue("Bearer", token);
 
         var response = await http.SendAsync(request);
 
         if (!response.IsSuccessStatusCode)
-        {
             return;
-        }
 
-        currentUser = await response.Content.ReadFromJsonAsync<CurrentUserDto>() ?? new();
+        currentUser =
+            await response.Content.ReadFromJsonAsync<CurrentUserDto>()
+            ?? new();
     }
 }

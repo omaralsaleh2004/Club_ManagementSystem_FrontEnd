@@ -238,9 +238,11 @@
 
         try
         {
-            teams = await http.GetFromJsonAsync<List<TeamsDto>>(
+            var result = await http.GetFromJsonAsync<PagedResponse<TeamsDto>>(
                 "https://localhost:44374/api/Teams"
             ) ?? new();
+
+            teams = result.Items;
 
             // Get unique stadiums from the teams.
             stadiums = teams
