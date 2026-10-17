@@ -218,7 +218,7 @@
 @code {
     private CreateMatchDto match = new();
 
-    private List<TeamsDto> teams = new();
+    private List<TeamOptionsDto> teams = new();
     private List<string> stadiums = new();
 
     private bool isLoading = true;
@@ -230,12 +230,10 @@
     {
         try
         {
-            var result = await http.GetFromJsonAsync<PagedResponse<TeamsDto>>(
-                "https://localhost:44374/api/Teams"
-            ) ?? new();
+            teams = await http.GetFromJsonAsync<List<TeamOptionsDto>>(
+                "https://localhost:44374/api/Teams/options"
+            ) ?? new List<TeamOptionsDto>();
 
-
-            teams = result.Items;
 
             // Get unique stadiums from the teams.
             stadiums = teams
