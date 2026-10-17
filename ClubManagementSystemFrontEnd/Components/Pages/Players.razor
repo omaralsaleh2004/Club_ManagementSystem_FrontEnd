@@ -139,16 +139,6 @@
                         <p class="text-secondary">
                             There are no registered player profiles yet.
                         </p>
-
-                        <AuthorizeView Roles="Player">
-                            <Authorized>
-                                <button class="btn btn-success"
-                                        @onclick="AddPlayerPage">
-                                    <i class="bi bi-person-plus me-2"></i>
-                                    Create Proifle
-                                </button>
-                            </Authorized>
-                        </AuthorizeView>
                     </div>
                 }
                 else
