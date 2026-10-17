@@ -107,6 +107,13 @@
                             <i class="bi bi-plus-square"></i>
                             <span>Create Team</span>
                         </button>
+
+                        <button type="button"
+                                class="sidebar-nav-button sidebar-action-button @(IsActive("/manageable-users") ? "active" : "")"
+                                @onclick='() => NavigateTo("/manageable-users")'>
+                            <i class="bi bi-plus-square"></i>
+                            <span>Manage Users</span>
+                        </button>
                     </Authorized>
                 </AuthorizeView>
 
