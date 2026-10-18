@@ -15,27 +15,37 @@
 
 <PageTitle>Manage Users | Club Management</PageTitle>
 
-<div class="container-fluid px-4 py-4 text-white">
+<link href="css/ManageableUsers.css" rel="stylesheet" />
 
-    <div class="d-flex justify-content-between align-items-center mb-4">
-        <div>
-            <h2 class="fw-bold mb-1">Manage Users</h2>
-            <p class="text-secondary mb-0">
-                View users and manage their roles.
-            </p>
+<div class="manage-users-page">
+
+    <!-- Page Header -->
+    <div class="users-page-header">
+        <div class="users-heading">
+            <div class="users-heading-icon">
+                <i class="bi bi-people"></i>
+            </div>
+
+            <div>
+                <h2 class="users-page-title">Manage Users</h2>
+                <p class="users-page-subtitle">
+                    View user accounts and manage their roles.
+                </p>
+            </div>
         </div>
 
-        <button class="btn btn-outline-light"
-                @onclick="LoadUsersAsync"
+        <button class="users-refresh-btn"
+                @onclick="() => LoadUsersAsync(currentPage)"
                 disabled="@isLoading">
-            <i class="bi bi-arrow-clockwise me-2"></i>
+            <i class="bi bi-arrow-clockwise"></i>
             Refresh
         </button>
     </div>
 
+    <!-- Notifications -->
     @if (message is not null)
     {
-        <div class="alert @(isError ? "alert-danger" : "alert-success") alert-dismissible fade show"
+        <div class="alert @(isError ? "alert-danger" : "alert-success") alert-dismissible fade show users-message"
              role="alert">
             @message
 
@@ -47,101 +57,116 @@
         </div>
     }
 
-    <div class="row g-3 mb-4">
-        <div class="col-md-4">
-            <div class="card bg-dark border-secondary text-white h-100">
-                <div class="card-body d-flex justify-content-between align-items-center">
-                    <div>
-                        <p class="text-secondary mb-1">Total Manageable Users</p>
-                        <h3 class="fw-bold mb-0">@users.Count</h3>
-                    </div>
-                    <i class="bi bi-people fs-1 text-success"></i>
-                </div>
+    <!-- Statistics -->
+    <div class="users-stats-grid">
+
+        <div class="users-stat-card">
+            <div>
+                <div class="users-stat-label">Users on This Page</div>
+                <h3 class="users-stat-value">@users.Count</h3>
+            </div>
+
+            <div class="users-stat-icon users-stat-icon--green">
+                <i class="bi bi-people"></i>
             </div>
         </div>
 
-        <div class="col-md-4">
-            <div class="card bg-dark border-secondary text-white h-100">
-                <div class="card-body d-flex justify-content-between align-items-center">
-                    <div>
-                        <p class="text-secondary mb-1">Players</p>
-                        <h3 class="fw-bold mb-0">
-                            @users.Count(user => user.Role == RoleEnum.Player)
-                        </h3>
-                    </div>
-                    <i class="bi bi-person fs-1 text-info"></i>
-                </div>
+        <div class="users-stat-card">
+            <div>
+                <div class="users-stat-label">Players on This Page</div>
+                <h3 class="users-stat-value">
+                    @users.Count(user => user.Role == RoleEnum.Player)
+                </h3>
+            </div>
+
+            <div class="users-stat-icon users-stat-icon--blue">
+                <i class="bi bi-person"></i>
             </div>
         </div>
 
-        <div class="col-md-4">
-            <div class="card bg-dark border-secondary text-white h-100">
-                <div class="card-body d-flex justify-content-between align-items-center">
-                    <div>
-                        <p class="text-secondary mb-1">Coaches</p>
-                        <h3 class="fw-bold mb-0">
-                            @users.Count(user => user.Role == RoleEnum.Coach)
-                        </h3>
-                    </div>
-                    <i class="bi bi-person-badge fs-1 text-warning"></i>
-                </div>
+        <div class="users-stat-card">
+            <div>
+                <div class="users-stat-label">Coaches on This Page</div>
+                <h3 class="users-stat-value">
+                    @users.Count(user => user.Role == RoleEnum.Coach)
+                </h3>
+            </div>
+
+            <div class="users-stat-icon users-stat-icon--amber">
+                <i class="bi bi-person-badge"></i>
             </div>
         </div>
+
     </div>
 
-    <div class="card bg-dark border-secondary text-white">
-        <div class="card-header bg-transparent border-secondary py-3">
-            <h5 class="mb-0 fw-semibold">
-                <i class="bi bi-person-gear me-2"></i>
+    <!-- Users Panel -->
+    <div class="users-panel">
+
+        <div class="users-panel-header">
+            <h5 class="users-panel-title">
+                <i class="bi bi-person-gear"></i>
                 User Accounts
             </h5>
+
+            <span class="users-panel-count">
+                @totalCount manageable users
+            </span>
         </div>
 
-        <div class="card-body p-0">
+        <div class="users-panel-body">
 
             @if (isLoading)
             {
-                <div class="text-center py-5">
+                <div class="users-state">
                     <div class="spinner-border text-success" role="status">
                         <span class="visually-hidden">Loading...</span>
                     </div>
-                    <p class="text-secondary mt-3 mb-0">
-                        Loading users...
-                    </p>
+
+                    <p class="mt-3 mb-0">Loading users...</p>
                 </div>
             }
             else if (loadFailed)
             {
-                <div class="text-center py-5">
-                    <i class="bi bi-exclamation-triangle text-danger fs-1"></i>
-                    <p class="mt-3 mb-3">Unable to load users.</p>
+                <div class="users-state">
+                    <i class="bi bi-exclamation-triangle users-state-icon text-danger"></i>
 
-                    <button class="btn btn-success"
-                            @onclick="LoadUsersAsync">
+                    <h5>Unable to load users</h5>
+
+                    <p>
+                        Something went wrong while retrieving the user accounts.
+                    </p>
+
+                    <button class="users-action-btn users-action-btn--save"
+                            @onclick="() => LoadUsersAsync(currentPage)">
+                        <i class="bi bi-arrow-clockwise"></i>
                         Try Again
                     </button>
                 </div>
             }
             else if (users.Count == 0)
             {
-                <div class="text-center py-5">
-                    <i class="bi bi-people fs-1 text-secondary"></i>
-                    <p class="text-secondary mt-3 mb-0">
-                        No manageable users found.
+                <div class="users-state">
+                    <i class="bi bi-people users-state-icon"></i>
+
+                    <h5>No manageable users found</h5>
+
+                    <p>
+                        There are no users to display on this page.
                     </p>
                 </div>
             }
             else
             {
-                <div class="table-responsive">
-                    <table class="table table-dark table-hover align-middle mb-0">
+                <div class="users-table-wrapper">
+                    <table class="table users-table align-middle">
+
                         <thead>
                             <tr>
-                                <th class="ps-4 py-3">User</th>
-                                <th class="py-3">Email</th>
-                                <th class="py-3">Current Role</th>
-                                <th class="py-3">Change Role</th>
-                                <th class="text-end pe-4 py-3">Actions</th>
+                                <th class="user-cell">User</th>
+                                <th>Email</th>
+                                <th>Current Role</th>
+                                <th>Change Role</th>
+                                <th class="text-end actions-cell">Actions</th>
                             </tr>
                         </thead>
 
@@ -149,98 +174,187 @@
                             @foreach (var user in users)
                             {
                                 <tr @key="user.Id">
-                                    <td class="ps-4">
+
+                                    <!-- User -->
+                                    <td class="user-cell">
                                         <div class="d-flex align-items-center gap-3">
-                                            <div class="rounded-circle bg-secondary d-flex align-items-center justify-content-center"
-                                                 style="width: 42px; height: 42px; min-width: 42px;">
-                                                <i class="bi bi-person-fill fs-5"></i>
+
+                                            <div class="user-avatar">
+                                                <i class="bi bi-person-fill"></i>
                                             </div>
 
                                             <div>
-                                                <div class="fw-semibold">
+                                                <div class="user-name">
                                                     @user.UserName
                                                 </div>
-                                                <small class="text-secondary">
+
+                                                <small class="user-id">
                                                     ID: @user.Id
                                                 </small>
                                             </div>
+
                                         </div>
                                     </td>
 
+                                    <!-- Email -->
                                     <td>
-                                        <span class="text-secondary">
+                                        <span class="user-email">
                                             @user.Email
                                         </span>
                                     </td>
 
+                                    <!-- Current Role -->
                                     <td>
-                                        <span class="badge @(user.Role == RoleEnum.Player
-                                                                                                                                    ? "bg-info text-dark"
-                                                                                                                                    : "bg-warning text-dark")">
+                                        <span class="user-role-badge @(user.Role == RoleEnum.Player
+                                                                                                                                                                                                                            ? "user-role-badge--player"
+                                                                                                                                                                                                                            : user.Role == RoleEnum.Coach
+                                                                                                                                                                                                                                ? "user-role-badge--coach"
+                                                                                                                                                                                                                                : "user-role-badge--admin")">
+
+                                            <i class="bi bi-shield-check"></i>
                                             @user.Role
+
                                         </span>
                                     </td>
 
+                                    <!-- Change Role -->
                                     <td>
-                                        <select class="form-select form-select-sm bg-dark text-white border-secondary"
-                                                style="min-width: 120px;"
+                                        <select class="user-role-select"
                                                 @bind="selectedRoles[user.Id]">
+
                                             <option value="@RoleEnum.Player">
                                                 Player
                                             </option>
+
                                             <option value="@RoleEnum.Coach">
                                                 Coach
                                             </option>
+
+                                            <option value="@RoleEnum.Admin">
+                                                Admin
+                                            </option>
+
                                         </select>
                                     </td>
 
-                                    <td class="text-end pe-4">
+                                    <!-- Actions -->
+                                    <td class="text-end actions-cell">
                                         <div class="d-inline-flex gap-2">
-                                            <button class="btn btn-sm btn-success"
+
+                                            <button class="users-action-btn users-action-btn--save"
                                                     @onclick="() => UpdateRoleAsync(user)"
-                                                    disabled="@(selectedRoles[user.Id] == user.Role)">
-                                                <i class="bi bi-check-lg me-1"></i>
+                                                    disabled="@(selectedRoles[user.Id] == user.Role || isSavingRole)">
+
+                                                <i class="bi bi-check-lg"></i>
                                                 Save
+
                                             </button>
 
-                                            <button class="btn btn-sm btn-outline-danger"
-                                                    @onclick="() => DeleteUserAsync(user)">
+                                            <button class="users-action-btn users-action-btn--delete"
+                                                    @onclick="() => DeleteUserAsync(user)"
+                                                    disabled="@isDeleting">
+
                                                 <i class="bi bi-trash"></i>
                                                 Delete
+
                                             </button>
+
                                         </div>
                                     </td>
+
                                 </tr>
                             }
                         </tbody>
+
                     </table>
                 </div>
             }
+
         </div>
 
-        <div class="card-footer bg-transparent border-secondary text-secondary small py-3">
-            Administrators are excluded from this list and cannot be managed here.
+        <!-- Pagination -->
+        @if (!isLoading && !loadFailed && totalPages > 0)
+        {
+            <div class="users-pagination">
+
+                <span class="users-pagination-info">
+                    Page <strong>@currentPage</strong> of
+                    <strong>@totalPages</strong>
+
+                    <span class="users-pagination-separator">·</span>
+
+                    <strong>@totalCount</strong> manageable users
+                </span>
+
+                <div class="users-pagination-controls">
+
+                    <button class="users-page-btn"
+                            @onclick="PreviousPageAsync"
+                            disabled="@(!hasPreviousPage || isLoading)">
+
+                        <i class="bi bi-chevron-left"></i>
+                        Previous
+
+                    </button>
+
+                    <span class="users-page-indicator">
+                        @currentPage / @totalPages
+                    </span>
+
+                    <button class="users-page-btn users-page-btn--next"
+                            @onclick="NextPageAsync"
+                            disabled="@(!hasNextPage || isLoading)">
+
+                        Next
+                        <i class="bi bi-chevron-right"></i>
+
+                    </button>
+
+                </div>
+
+            </div>
+        }
+
+        <!-- Admin Information -->
+        <div class="users-admin-note">
+            <i class="bi bi-info-circle"></i>
+
+            <span>
+                Administrators are excluded from this list and cannot be managed here.
+            </span>
         </div>
+
     </div>
+
 </div>
 
 @code {
     private List<ManageUserDto> users = new();
 
-    // Holds the selected role separately from the saved role.
     private Dictionary<int, RoleEnum> selectedRoles = new();
+
+    private int currentPage = 1;
+    private int pageSize = 5;
+    private int totalCount;
+    private int totalPages;
+
+    private bool hasPreviousPage;
+    private bool hasNextPage;
 
     private bool isLoading = true;
     private bool loadFailed;
     private bool isError;
+    private bool isSavingRole;
+    private bool isDeleting;
+
     private string? message;
 
     protected override async Task OnInitializedAsync()
     {
-        await LoadUsersAsync();
+        await LoadUsersAsync(1);
     }
 
-    private async Task LoadUsersAsync()
+    private async Task LoadUsersAsync(int pageNumber)
     {
         isLoading = true;
         loadFailed = false;
@@ -253,15 +367,20 @@
             if (string.IsNullOrWhiteSpace(token))
             {
                 loadFailed = true;
+
                 ShowMessage(
                     "Authentication token not found. Please sign in again.",
                     true);
+
                 return;
             }
 
+            var url =
+                $"https://localhost:44374/api/Users/manageable-users" +
+                $"?pageNumber={pageNumber}&pageSize={pageSize}";
+
             using var request = new HttpRequestMessage(
-                HttpMethod.Get,
-                "https://localhost:44374/api/Users/manageable-users");
+                HttpMethod.Get, url);
 
             request.Headers.Authorization =
                 new AuthenticationHeaderValue("Bearer", token);
@@ -281,10 +400,32 @@
                 return;
             }
 
-            users = await response.Content.ReadFromJsonAsync<List<ManageUserDto>>()
-                    ?? new List<ManageUserDto>();
+            var result =
+                await response.Content.ReadFromJsonAsync<
+                    PagedResponse<ManageUserDto>>();
 
-            // Initialize each dropdown with the currently saved role.
+            if (result is null)
+            {
+                loadFailed = true;
+
+                ShowMessage(
+                    "The server returned an empty response.",
+                    true);
+
+                return;
+            }
+
+            users = result.Items ?? new List<ManageUserDto>();
+
+            currentPage = result.PageNumber;
+            pageSize = result.PageSize;
+            totalCount = result.TotalCount;
+            totalPages = result.TotalPages;
+
+            hasPreviousPage = result.HasPreviousPage;
+            hasNextPage = result.HasNextPage;
+
+            // Reset the dropdowns to the roles returned by the server.
             selectedRoles = users.ToDictionary(
                 user => user.Id,
                 user => user.Role);
@@ -292,7 +433,10 @@
         catch (Exception ex)
         {
             loadFailed = true;
-            ShowMessage($"Could not load users: {ex.Message}", true);
+
+            ShowMessage(
+                $"Could not load users: {ex.Message}",
+                true);
         }
         finally
         {
@@ -300,18 +444,38 @@
         }
     }
 
+    private async Task PreviousPageAsync()
+    {
+        if (hasPreviousPage && !isLoading)
+        {
+            await LoadUsersAsync(currentPage - 1);
+        }
+    }
+
+    private async Task NextPageAsync()
+    {
+        if (hasNextPage && !isLoading)
+        {
+            await LoadUsersAsync(currentPage + 1);
+        }
+    }
+
     private async Task UpdateRoleAsync(ManageUserDto user)
     {
+        if (isSavingRole)
+            return;
+
         if (!selectedRoles.TryGetValue(user.Id, out var newRole))
         {
-            ShowMessage("Could not find the selected role.", true);
+            ShowMessage(
+                "Could not find the selected role.",
+                true);
+
             return;
         }
 
         if (newRole == user.Role)
-        {
             return;
-        }
 
         var token = await GetAccessTokenAsync();
 
@@ -320,9 +484,11 @@
             ShowMessage(
                 "Authentication token not found. Please sign in again.",
                 true);
+
             return;
         }
 
+        isSavingRole = true;
         message = null;
 
         try
@@ -353,29 +519,40 @@
                 return;
             }
 
-            // Update the displayed saved role only after API success.
             user.Role = newRole;
 
             ShowMessage(
                 $"{user.UserName}'s role was updated to {newRole}.",
                 false);
+
+            if (user.Role == RoleEnum.Admin)
+            {
+                users.Remove(user);
+            }
         }
         catch (Exception ex)
         {
-            ShowMessage($"Could not update user role: {ex.Message}", true);
+            ShowMessage(
+                $"Could not update user role: {ex.Message}",
+                true);
+        }
+        finally
+        {
+            isSavingRole = false;
         }
     }
 
     private async Task DeleteUserAsync(ManageUserDto user)
     {
+        if (isDeleting)
+            return;
+
         var confirmed = await JS.InvokeAsync<bool>(
             "confirm",
             $"Are you sure you want to delete {user.UserName}?");
 
         if (!confirmed)
-        {
             return;
-        }
 
         var token = await GetAccessTokenAsync();
 
@@ -384,9 +561,11 @@
             ShowMessage(
                 "Authentication token not found. Please sign in again.",
                 true);
+
             return;
         }
 
+        isDeleting = true;
         message = null;
 
         try
@@ -411,14 +590,27 @@
                 return;
             }
 
-            users.Remove(user);
-            selectedRoles.Remove(user.Id);
+            // If this was the only user on the page, go back one page.
+            var targetPage =
+                users.Count == 1 && currentPage > 1
+                    ? currentPage - 1
+                    : currentPage;
 
-            ShowMessage($"{user.UserName} was deleted successfully.", false);
+            await LoadUsersAsync(targetPage);
+
+            ShowMessage(
+                $"{user.UserName} was deleted successfully.",
+                false);
         }
         catch (Exception ex)
         {
-            ShowMessage($"Could not delete user: {ex.Message}", true);
+            ShowMessage(
+                $"Could not delete user: {ex.Message}",
+                true);
+        }
+        finally
+        {
+            isDeleting = false;
         }
     }
 
