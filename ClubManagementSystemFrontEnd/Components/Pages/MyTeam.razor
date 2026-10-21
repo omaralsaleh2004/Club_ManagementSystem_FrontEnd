@@ -1,0 +1,345 @@
+﻿@page "/my-team"
+@using System.Net
+@using System.Net.Http.Headers
+@using System.Net.Http.Json
+@using System.Text.Json
+@using Microsoft.AspNetCore.Authorization
+@using Microsoft.AspNetCore.Components.Authorization
+@using ClubManagementSystemFrontEnd.Dto
+
+@attribute [Authorize(Roles = "Player")]
+
+@inject HttpClient http
+@inject AuthenticationStateProvider AuthStateProvider
+@inject NavigationManager Navigation
+
+<PageTitle>My Team | Club Manager</PageTitle>
+
+<div class="my-team-page">
+
+    @if (isLoading)
+    {
+        <div class="team-state-card">
+            <div class="team-loading-spinner"></div>
+            <h3>Loading your team</h3>
+            <p>Getting your team's information...</p>
+        </div>
+    }
+    else if (!hasTeam)
+    {
+        <div class="team-state-card">
+            <div class="team-state-icon">
+                <i class="bi bi-shield-plus"></i>
+            </div>
+
+            <span class="team-eyebrow">YOUR FOOTBALL JOURNEY</span>
+            <h1>Find Your Team</h1>
+
+            <p>
+                You're not assigned to a team yet. Explore the available
+                teams and find the right place to begin your journey.
+            </p>
+
+            <button class="team-primary-button" @onclick="GoToTeams">
+                <i class="bi bi-people-fill"></i>
+                Explore Teams
+                <i class="bi bi-arrow-right"></i>
+            </button>
+        </div>
+    }
+    else if (isError)
+    {
+        <div class="team-state-card team-error">
+            <div class="team-state-icon">
+                <i class="bi bi-exclamation-circle"></i>
+            </div>
+
+            <h2>Couldn't load your team</h2>
+            <p>@errorMessage</p>
+
+            <button class="team-primary-button"
+                    @onclick="LoadMyTeamAsync">
+                <i class="bi bi-arrow-clockwise"></i>
+                Try Again
+            </button>
+        </div>
+    }
+    else if (team is not null)
+    {
+        <!-- Team hero -->
+        <section class="team-hero">
+            <div class="team-hero-pattern"></div>
+
+            <div class="team-hero-content">
+                <div class="team-identity">
+                    <div class="team-crest">
+                        <i class="bi bi-shield-fill"></i>
+                    </div>
+
+                    <div class="team-heading">
+                        <div class="team-eyebrow">
+                            <span class="team-status-dot"></span>
+                            MY CLUB
+                        </div>
+
+                        <h1>@team.TeamName</h1>
+
+                        <p>
+                            <i class="bi bi-patch-check-fill"></i>
+                            Your team profile
+                        </p>
+                    </div>
+                </div>
+
+                <div class="team-id">
+                    <span>TEAM ID</span>
+                    <strong>#@team.Id.ToString("D3")</strong>
+                </div>
+            </div>
+
+            <div class="team-hero-bottom">
+                <span>
+                    <i class="bi bi-person-check-fill"></i>
+                    You're part of this team
+                </span>
+            </div>
+        </section>
+
+        <!-- Team information -->
+        <section class="team-section">
+            <div class="team-section-heading">
+                <div>
+                    <span class="team-eyebrow">TEAM OVERVIEW</span>
+                    <h2>Get to know your team</h2>
+                    <p>Information about your club and home ground.</p>
+                </div>
+            </div>
+
+            <div class="team-information-grid">
+
+                <!-- Description -->
+                <article class="team-info-card team-description-card">
+                    <div class="team-info-icon">
+                        <i class="bi bi-card-text"></i>
+                    </div>
+
+                    <div class="team-info-content">
+                        <span class="team-info-label">ABOUT THE TEAM</span>
+                        <h3>Team Description</h3>
+
+                        @if (string.IsNullOrWhiteSpace(team.Description))
+                        {
+                            <p class="team-muted">
+                                No team description has been added yet.
+                            </p>
+                        }
+                        else
+                        {
+                            <p class="team-description">
+                                @team.Description
+                            </p>
+                        }
+                    </div>
+                </article>
+
+                <!-- Stadium -->
+                <article class="team-info-card">
+                    <div class="team-info-icon">
+                        <i class="bi bi-geo-alt-fill"></i>
+                    </div>
+
+                    <div class="team-info-content">
+                        <span class="team-info-label">HOME GROUND</span>
+                        <h3>Team Stadium</h3>
+
+                        <p class="team-detail-value">
+                            @(string.IsNullOrWhiteSpace(team.TeamStadium)
+                                ? "Stadium not specified"
+                                : team.TeamStadium)
+                        </p>
+
+                        <div class="team-detail-note">
+                            <i class="bi bi-pin-map"></i>
+                            Home venue
+                        </div>
+                    </div>
+                </article>
+
+                <!-- Membership -->
+                <article class="team-info-card">
+                    <div class="team-info-icon">
+                        <i class="bi bi-people-fill"></i>
+                    </div>
+
+                    <div class="team-info-content">
+                        <span class="team-info-label">MEMBERSHIP</span>
+                        <h3>Your Membership</h3>
+
+                        <p class="team-detail-value">
+                            Team Member
+                        </p>
+
+                        <div class="team-detail-note">
+                            <i class="bi bi-check-circle-fill"></i>
+                            Assigned to this team
+                        </div>
+                    </div>
+                </article>
+
+            </div>
+        </section>
+
+        <!-- Quick navigation -->
+        <section class="team-quick-links">
+            <div class="quick-links-heading">
+                <span class="team-eyebrow">KEEP MOVING</span>
+                <h2>Explore Your Club</h2>
+            </div>
+
+            <div class="quick-links-grid">
+                <button class="team-link-card"
+                        @onclick="GoToMatches">
+                    <div class="quick-link-icon">
+                        <i class="bi bi-calendar2-event"></i>
+                    </div>
+
+                    <div class="quick-link-text">
+                        <h3>Team Matches</h3>
+                        <p>View your team's fixtures and results.</p>
+                    </div>
+
+                    <i class="bi bi-arrow-up-right quick-link-arrow"></i>
+                </button>
+
+                <button class="team-link-card"
+                        @onclick="GoToTeams">
+                    <div class="quick-link-icon">
+                        <i class="bi bi-collection"></i>
+                    </div>
+
+                    <div class="quick-link-text">
+                        <h3>All Teams</h3>
+                        <p>Explore the teams in your club system.</p>
+                    </div>
+
+                    <i class="bi bi-arrow-up-right quick-link-arrow"></i>
+                </button>
+            </div>
+        </section>
+    }
+
+</div>
+
+@code {
+    private TeamsDto? team;
+
+    private bool isLoading = true;
+    private bool hasTeam;
+    private bool isError;
+    private string? errorMessage;
+
+    protected override async Task OnInitializedAsync()
+    {
+        await LoadMyTeamAsync();
+    }
+
+    private async Task LoadMyTeamAsync()
+    {
+        isLoading = true;
+        isError = false;
+        hasTeam = false;
+        errorMessage = null;
+
+        try
+        {
+            var authState =
+                await AuthStateProvider.GetAuthenticationStateAsync();
+
+            var token = authState.User
+                .FindFirst("access_token")?.Value;
+
+            if (string.IsNullOrWhiteSpace(token))
+            {
+                isError = true;
+                errorMessage =
+                    "Your authentication token could not be found. Please sign in again.";
+                return;
+            }
+
+            using var request = new HttpRequestMessage(
+                HttpMethod.Get,
+                "https://localhost:44374/api/Teams/my-team");
+
+            request.Headers.Authorization =
+                new AuthenticationHeaderValue("Bearer", token);
+
+            using var response = await http.SendAsync(request);
+
+            if (response.StatusCode == HttpStatusCode.NotFound)
+            {
+                var details = await response.Content.ReadAsStringAsync();
+
+                if (details.Contains(
+                    "not assigned to a team",
+                    StringComparison.OrdinalIgnoreCase))
+                {
+                    team = null;
+                    hasTeam = false;
+                    return;
+                }
+
+                isError = true;
+                errorMessage = "Your team could not be found.";
+                return;
+            }
+
+            if (!response.IsSuccessStatusCode)
+            {
+                isError = true;
+                errorMessage =
+                    $"The server returned {(int)response.StatusCode} ({response.StatusCode}). Please try again.";
+                return;
+            }
+
+            var result = await response.Content
+                .ReadFromJsonAsync<TeamsDto>();
+
+            if (result is null)
+            {
+                isError = true;
+                errorMessage =
+                    "The server returned an empty team response.";
+                return;
+            }
+
+            team = result;
+            hasTeam = true;
+        }
+        catch (HttpRequestException)
+        {
+            isError = true;
+            errorMessage =
+                "Unable to connect to the server. Check that the API is running.";
+        }
+        catch (JsonException)
+        {
+            isError = true;
+            errorMessage =
+                "The server returned team information in an unexpected format.";
+        }
+        finally
+        {
+            isLoading = false;
+        }
+    }
+
+    private void GoToTeams()
+    {
+        Navigation.NavigateTo("/teams");
+    }
+
+    private void GoToMatches()
+    {
+        Navigation.NavigateTo("/my-team-matches");
+    }
+}

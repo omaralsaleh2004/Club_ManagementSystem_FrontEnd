@@ -1,0 +1,372 @@
+﻿@page "/my-team-matches"
+@using System.Net
+@using System.Net.Http.Headers
+@using System.Net.Http.Json
+@using System.Text.Json
+@using Microsoft.AspNetCore.Authorization
+@using Microsoft.AspNetCore.Components.Authorization
+@using ClubManagementSystemFrontEnd.Dto
+
+@attribute [Authorize(Roles = "Player")]
+
+@inject HttpClient http
+@inject AuthenticationStateProvider AuthStateProvider
+@inject NavigationManager Navigation
+
+<PageTitle>My Team Matches | Club Manager</PageTitle>
+
+<div class="my-matches-page">
+
+    <header class="matches-header">
+        <div class="header-content">
+            <div class="eyebrow">
+                <i class="bi bi-shield-fill"></i>
+                <span>CLUB MANAGER / TEAM CENTER</span>
+            </div>
+
+            <h1>My Team Matches</h1>
+
+            <p>
+                Your team's fixtures, results, and matchday information
+                in one place.
+            </p>
+        </div>
+
+        @if (hasTeam && !isLoading && !isError)
+        {
+            <div class="match-count">
+                <span class="count-label">TOTAL FIXTURES</span>
+                <span class="count-number">@pagedMatches.TotalCount</span>
+                <span class="count-caption">Matches scheduled</span>
+            </div>
+        }
+    </header>
+
+    <div class="section-heading">
+        <div>
+            <h2>
+                <i class="bi bi-calendar2-week"></i>
+                Fixtures & Results
+            </h2>
+            <p>Stay up to date with your team's matches.</p>
+        </div>
+    </div>
+
+    @if (isLoading)
+    {
+        <div class="state-card">
+            <div class="loading-spinner"></div>
+            <h3>Loading your fixtures</h3>
+            <p>Please wait while we retrieve your match information.</p>
+        </div>
+    }
+    else if (!hasTeam)
+    {
+        <div class="state-card">
+            <div class="state-icon">
+                <i class="bi bi-shield-plus"></i>
+            </div>
+
+            <h3>Find your team</h3>
+
+            <p>
+                You're not a member of a team yet. Join a football team
+                to access its fixtures, match venues, and results.
+            </p>
+
+            <button class="primary-button" @onclick="GoToTeams">
+                <i class="bi bi-people-fill"></i>
+                Explore Teams
+            </button>
+        </div>
+    }
+    else if (isError)
+    {
+        <div class="state-card error-state">
+            <div class="state-icon">
+                <i class="bi bi-exclamation-circle"></i>
+            </div>
+
+            <h3>Couldn't load your matches</h3>
+            <p>@errorMessage</p>
+
+            <button class="primary-button"
+                    @onclick="RetryAsync"
+                    disabled="@isLoading">
+                <i class="bi bi-arrow-clockwise"></i>
+                Try Again
+            </button>
+        </div>
+    }
+    else if (pagedMatches.Items.Count == 0)
+    {
+        <div class="state-card">
+            <div class="state-icon">
+                <i class="bi bi-calendar-x"></i>
+            </div>
+
+            <h3>No matches yet</h3>
+
+            <p>
+                Your team doesn't have any fixtures to display right now.
+                New matches will appear here when they're scheduled.
+            </p>
+        </div>
+    }
+    else
+    {
+        <div class="matches-summary">
+            <span>
+                <i class="bi bi-list-ul"></i>
+                Showing @pagedMatches.Items.Count of @pagedMatches.TotalCount matches
+            </span>
+
+            <span class="page-indicator">
+                Page @pagedMatches.PageNumber of @pagedMatches.TotalPages
+            </span>
+        </div>
+
+        <div class="matches-grid">
+            @foreach (var match in pagedMatches.Items)
+            {
+                var hasResult = match.HomeScore.HasValue
+                    && match.AwayScore.HasValue;
+
+                <article class="match-card" @key="match.Id">
+
+                    <div class="match-card-header">
+                        <span class="match-reference">
+                            MATCH #@match.Id
+                        </span>
+
+                        <span class="match-status @(hasResult ? "completed" : "scheduled")">
+                            <span class="status-dot"></span>
+                            @(hasResult ? "Completed" : "Scheduled")
+                        </span>
+                    </div>
+
+                    <div class="match-date">
+                        <i class="bi bi-calendar3"></i>
+                        @match.Date.ToString("ddd, dd MMM yyyy")
+                        <span class="date-divider">·</span>
+                        <i class="bi bi-clock"></i>
+                        @match.Date.ToString("hh:mm tt")
+                    </div>
+
+                    <div class="teams-scoreboard">
+
+                        <div class="team-block">
+                            <div class="team-emblem">
+                                <i class="bi bi-shield-fill"></i>
+                            </div>
+
+                            <h3>@match.HomeTeamName</h3>
+                            <span class="team-designation">HOME</span>
+                        </div>
+
+                        <div class="score-block">
+                            @if (hasResult)
+                            {
+                                <div class="score">
+                                    @match.HomeScore
+                                    <span>:</span>
+                                    @match.AwayScore
+                                </div>
+
+                                <span class="score-caption">FULL TIME</span>
+                            }
+                            else
+                            {
+                                <div class="versus">VS</div>
+                                <span class="score-caption">KICK-OFF</span>
+                            }
+                        </div>
+
+                        <div class="team-block">
+                            <div class="team-emblem">
+                                <i class="bi bi-shield-fill"></i>
+                            </div>
+
+                            <h3>@match.AwayTeamName</h3>
+                            <span class="team-designation">AWAY</span>
+                        </div>
+
+                    </div>
+
+                    <div class="match-card-footer">
+                        <div class="venue-information">
+                            <div class="venue-icon">
+                                <i class="bi bi-geo-alt"></i>
+                            </div>
+
+                            <div class="venue-text">
+                                <span>VENUE</span>
+                                <p>
+                                    @(string.IsNullOrWhiteSpace(match.Location)
+                                        ? "Location not specified"
+                                        : match.Location)
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+
+                </article>
+            }
+        </div>
+
+        <nav class="pagination-bar" aria-label="Match pagination">
+            <div class="pagination-info">
+                Displaying page
+                <strong>@pagedMatches.PageNumber</strong>
+                of
+                <strong>@pagedMatches.TotalPages</strong>
+            </div>
+
+            <div class="pagination-controls">
+                <button class="pagination-button"
+                        disabled="@(!pagedMatches.HasPreviousPage || isLoading)"
+                        @onclick="PreviousPageAsync">
+                    <i class="bi bi-chevron-left"></i>
+                    Previous
+                </button>
+
+                <span class="current-page">
+                    @pagedMatches.PageNumber
+                </span>
+
+                <button class="pagination-button"
+                        disabled="@(!pagedMatches.HasNextPage || isLoading)"
+                        @onclick="NextPageAsync">
+                    Next
+                    <i class="bi bi-chevron-right"></i>
+                </button>
+            </div>
+        </nav>
+    }
+</div>
+
+@code {
+    private PagedResponse<MatchesDto> pagedMatches = new();
+
+    private const int PageSize = 5;
+
+    private bool isLoading = true;
+    private bool hasTeam = true;
+    private bool isError;
+    private string? errorMessage;
+
+    protected override async Task OnInitializedAsync()
+    {
+        await LoadMatchesAsync();
+    }
+
+    private async Task LoadMatchesAsync(int pageNumber = 1)
+    {
+        isLoading = true;
+        isError = false;
+        errorMessage = null;
+
+        try
+        {
+            var authState =
+                await AuthStateProvider.GetAuthenticationStateAsync();
+
+            var token = authState.User.FindFirst("access_token")?.Value;
+
+            if (string.IsNullOrWhiteSpace(token))
+            {
+                isError = true;
+                errorMessage =
+                    "Your authentication token could not be found. Please sign in again.";
+                return;
+            }
+
+            using var request = new HttpRequestMessage(
+                HttpMethod.Get,
+                $"https://localhost:44374/api/Matches/my-matches?pageNumber={pageNumber}&pageSize={PageSize}");
+
+            request.Headers.Authorization =
+                new AuthenticationHeaderValue("Bearer", token);
+
+            using var response = await http.SendAsync(request);
+
+            if (response.StatusCode == HttpStatusCode.NotFound)
+            {
+                var details = await response.Content.ReadAsStringAsync();
+
+                if (details.Contains(
+                    "not assigned to a team",
+                    StringComparison.OrdinalIgnoreCase))
+                {
+                    hasTeam = false;
+                    pagedMatches = new();
+                    return;
+                }
+            }
+
+            if (!response.IsSuccessStatusCode)
+            {
+                isError = true;
+                errorMessage =
+                    $"The server returned {(int)response.StatusCode} ({response.StatusCode}). Please try again.";
+                return;
+            }
+
+            var result = await response.Content
+                .ReadFromJsonAsync<PagedResponse<MatchesDto>>();
+
+            if (result is null)
+            {
+                isError = true;
+                errorMessage = "The server returned an empty response.";
+                return;
+            }
+
+            hasTeam = true;
+            pagedMatches = result;
+        }
+        catch (HttpRequestException)
+        {
+            isError = true;
+            errorMessage =
+                "Unable to connect to the server. Check that the API is running.";
+        }
+        catch (JsonException)
+        {
+            isError = true;
+            errorMessage =
+                "The server returned data in an unexpected format.";
+        }
+        finally
+        {
+            isLoading = false;
+        }
+    }
+
+    private async Task RetryAsync()
+    {
+        var page = Math.Max(1, pagedMatches.PageNumber);
+        await LoadMatchesAsync(page);
+    }
+
+    private void GoToTeams()
+    {
+        Navigation.NavigateTo("/teams");
+    }
+
+    private async Task NextPageAsync()
+    {
+        if (pagedMatches.HasNextPage && !isLoading)
+        {
+            await LoadMatchesAsync(pagedMatches.PageNumber + 1);
+        }
+    }
+
+    private async Task PreviousPageAsync()
+    {
+        if (pagedMatches.HasPreviousPage && !isLoading)
+        {
+            await LoadMatchesAsync(pagedMatches.PageNumber - 1);
+        }
+    }
+}

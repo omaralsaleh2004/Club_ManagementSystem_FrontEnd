@@ -1,7 +1,12 @@
 ﻿@page "/register"
 @layout RegisterLayout
+@using System.Net.Http.Json
+@using ClubManagementSystemFrontEnd.Dto
 @using Microsoft.AspNetCore.Components
 @using Microsoft.AspNetCore.Components.Forms
+
+@inject HttpClient Http
+@inject NavigationManager Navigation
 
 <PageTitle>Register | Club Manager</PageTitle>
 
@@ -46,18 +51,24 @@
                 </p>
             </div>
 
-            @if (Error == "1")
+            @if (!string.IsNullOrWhiteSpace(ErrorMessage))
             {
                 <div class="alert alert-danger rounded-3 border-0 small">
                     <i class="bi bi-exclamation-circle me-2"></i>
-                    Registration failed. The email may already be registered,
-                    or the submitted information is invalid.
+                    @ErrorMessage
                 </div>
             }
 
-            <form action="/auth/register" method="post">
+            @if (!string.IsNullOrWhiteSpace(SuccessMessage))
+            {
+                <div class="alert alert-success rounded-3 border-0 small">
+                    <i class="bi bi-check-circle me-2"></i>
+                    @SuccessMessage
+                </div>
+            }
 
-                <AntiforgeryToken />
+            <EditForm Model="registerModel" OnValidSubmit="RegisterAsync">
+                <DataAnnotationsValidator />
 
                 <!-- Username -->
                 <div class="mb-3">
@@ -72,16 +83,16 @@
                             <i class="bi bi-person" style="color: #42d982;"></i>
                         </span>
 
-                        <input id="username"
-                               type="text"
-                               name="UserName"
-                               class="form-control border-start-0 py-3 text-white"
-                               style="background-color: #202922; border-color: #364238;"
-                               placeholder="Choose a username"
-                               autocomplete="username"
-                               maxlength="100"
-                               required />
+                        <InputText id="username"
+                                   @bind-Value="registerModel.UserName"
+                                   class="form-control border-start-0 py-3 text-white"
+                                   style="background-color: #202922; border-color: #364238;"
+                                   placeholder="Choose a username"
+                                   autocomplete="username"
+                                   maxlength="100" />
                     </div>
+
+                    <ValidationMessage For="@(() => registerModel.UserName)" />
                 </div>
 
                 <!-- Email -->
@@ -97,15 +108,16 @@
                             <i class="bi bi-envelope" style="color: #42d982;"></i>
                         </span>
 
-                        <input id="email"
-                               type="email"
-                               name="Email"
-                               class="form-control border-start-0 py-3 text-white"
-                               style="background-color: #202922; border-color: #364238;"
-                               placeholder="Enter your email"
-                               autocomplete="email"
-                               required />
+                        <InputText id="email"
+                                   type="email"
+                                   @bind-Value="registerModel.Email"
+                                   class="form-control border-start-0 py-3 text-white"
+                                   style="background-color: #202922; border-color: #364238;"
+                                   placeholder="Enter your email"
+                                   autocomplete="email" />
                     </div>
+
+                    <ValidationMessage For="@(() => registerModel.Email)" />
                 </div>
 
                 <!-- Password -->
@@ -121,27 +133,38 @@
                             <i class="bi bi-lock" style="color: #42d982;"></i>
                         </span>
 
-                        <input id="password"
-                               type="password"
-                               name="Password"
-                               class="form-control border-start-0 py-3 text-white"
-                               style="background-color: #202922; border-color: #364238;"
-                               placeholder="Create a password"
-                               autocomplete="new-password"
-                               minlength="8"
-                               required />
+                        <InputText id="password"
+                                   type="password"
+                                   @bind-Value="registerModel.Password"
+                                   class="form-control border-start-0 py-3 text-white"
+                                   style="background-color: #202922; border-color: #364238;"
+                                   placeholder="Create a password"
+                                   autocomplete="new-password" />
                     </div>
+
+                    <ValidationMessage For="@(() => registerModel.Password)" />
                 </div>
 
                 <!-- Submit -->
                 <button type="submit"
+                        disabled="@isSubmitting"
                         class="btn w-100 fw-bold py-3 rounded-3 text-dark"
                         style="background-color: #42d982; border: none;">
-                    Create account
-                    <i class="bi bi-arrow-right ms-2"></i>
+
+                    @if (isSubmitting)
+                    {
+                        <span>Creating account...</span>
+                        <span class="spinner-border spinner-border-sm ms-2"
+                              role="status"></span>
+                    }
+                    else
+                    {
+                        <span>Create account</span>
+                        <i class="bi bi-arrow-right ms-2"></i>
+                    }
                 </button>
 
-            </form>
+            </EditForm>
 
             <!-- Login Link -->
             <div class="text-center mt-4">
@@ -175,6 +198,52 @@
 </div>
 
 @code {
-    [SupplyParameterFromQuery(Name = "error")]
-    public string? Error { get; set; }
+    private RegisterDto registerModel = new();
+
+    private string? ErrorMessage;
+    private string? SuccessMessage;
+    private bool isSubmitting;
+
+    private async Task RegisterAsync()
+    {
+        ErrorMessage = null;
+        SuccessMessage = null;
+        isSubmitting = true;
+
+        try
+        {
+            var response = await Http.PostAsJsonAsync(
+                "https://localhost:44374/api/Auth/register",
+                registerModel);
+
+            if (response.IsSuccessStatusCode)
+            {
+                SuccessMessage = "User registered successfully! Redirecting to login...";
+
+                await Task.Delay(1000);
+                Navigation.NavigateTo("/login");
+                return;
+            }
+
+            var backendMessage = await response.Content.ReadAsStringAsync();
+
+            ErrorMessage = response.StatusCode switch
+            {
+                System.Net.HttpStatusCode.BadRequest =>
+                    string.IsNullOrWhiteSpace(backendMessage)
+                        ? "Registration failed. Please check your information."
+                        : backendMessage.Trim('"'),
+
+                _ => "Something went wrong. Please try again."
+            };
+        }
+        catch (HttpRequestException)
+        {
+            ErrorMessage = "Unable to connect to the server. Please try again.";
+        }
+        finally
+        {
+            isSubmitting = false;
+        }
+    }
 }

@@ -1,7 +1,14 @@
-﻿@page "/"
+﻿
+@page "/"
 @using ClubManagementSystemFrontEnd.Dto
 @using Microsoft.AspNetCore.Authorization
+@using Microsoft.AspNetCore.Components.Authorization
+@using System.Net
+@using System.Net.Http.Headers
+@using System.Net.Http.Json
+@using System.Text.Json
 @inject HttpClient http
+@inject AuthenticationStateProvider AuthStateProvider
 
 <PageTitle>Dashboard | Club Management</PageTitle>
 
@@ -41,7 +48,7 @@
     }
     else
     {
-        <!-- Statistics -->
+        <!-- General Statistics -->
         <div class="row g-4 mt-1">
 
             <!-- Teams -->
@@ -51,9 +58,7 @@
                    aria-label="View all teams">
 
                     <div class="dashboard-stat-card h-100">
-                        <div class="d-flex justify-content-between
-                            align-items-start">
-
+                        <div class="d-flex justify-content-between align-items-start">
                             <div>
                                 <p class="dashboard-stat-label mb-2">
                                     Total Teams
@@ -84,9 +89,7 @@
                    aria-label="View all players">
 
                     <div class="dashboard-stat-card h-100">
-                        <div class="d-flex justify-content-between
-                            align-items-start">
-
+                        <div class="d-flex justify-content-between align-items-start">
                             <div>
                                 <p class="dashboard-stat-label mb-2">
                                     Total Players
@@ -110,79 +113,261 @@
                 </a>
             </div>
 
-            <!-- Matches -->
-            <div class="col-12 col-md-6 col-xl-4">
-                <a href="/matches"
-                   class="dashboard-stat-link"
-                   aria-label="View all matches">
+            <!-- Total Matches: hidden from Players -->
+            <AuthorizeView Roles="Admin,Coach">
+                <Authorized>
+                    <div class="col-12 col-md-6 col-xl-4">
+                        <a href="/matches"
+                           class="dashboard-stat-link"
+                           aria-label="View all matches">
 
-                    <div class="dashboard-stat-card h-100">
-                        <div class="d-flex justify-content-between
-                            align-items-start">
+                            <div class="dashboard-stat-card h-100">
+                                <div class="d-flex justify-content-between align-items-start">
+                                    <div>
+                                        <p class="dashboard-stat-label mb-2">
+                                            Total Matches
+                                        </p>
 
-                            <div>
-                                <p class="dashboard-stat-label mb-2">
-                                    Total Matches
-                                </p>
+                                        <h2 class="dashboard-stat-number mb-0">
+                                            @stats.MatchesCount
+                                        </h2>
+                                    </div>
 
-                                <h2 class="dashboard-stat-number mb-0">
-                                    @stats.MatchesCount
-                                </h2>
+                                    <div class="dashboard-stat-icon matches-icon">
+                                        <i class="bi bi-calendar-event-fill"></i>
+                                    </div>
+                                </div>
+
+                                <div class="dashboard-stat-footer">
+                                    <span>View match schedule</span>
+                                    <i class="bi bi-arrow-up-right"></i>
+                                </div>
                             </div>
-
-                            <div class="dashboard-stat-icon matches-icon">
-                                <i class="bi bi-calendar-event-fill"></i>
-                            </div>
-                        </div>
-
-                        <div class="dashboard-stat-footer">
-                            <span>View match schedule</span>
-                            <i class="bi bi-arrow-up-right"></i>
-                        </div>
+                        </a>
                     </div>
-                </a>
-            </div>
+                </Authorized>
+
+                <NotAuthorized>
+                    <div class="col-12 col-md-6 col-xl-4">
+                        <a href="/matches"
+                           class="dashboard-stat-link"
+                           aria-label="View all matches">
+
+                            <div class="dashboard-stat-card h-100">
+                                <div class="d-flex justify-content-between align-items-start">
+                                    <div>
+                                        <p class="dashboard-stat-label mb-2">
+                                            Total Matches
+                                        </p>
+
+                                        <h2 class="dashboard-stat-number mb-0">
+                                            @stats.MatchesCount
+                                        </h2>
+                                    </div>
+
+                                    <div class="dashboard-stat-icon matches-icon">
+                                        <i class="bi bi-calendar-event-fill"></i>
+                                    </div>
+                                </div>
+
+                                <div class="dashboard-stat-footer">
+                                    <span>View match schedule</span>
+                                    <i class="bi bi-arrow-up-right"></i>
+                                </div>
+                            </div>
+                        </a>
+                    </div>
+                </NotAuthorized>
+            </AuthorizeView>
 
         </div>
 
-        <!-- Quick Access -->
-        <div class="dashboard-section mt-5">
-            <h5 class="text-white fw-bold mb-1">Quick Access</h5>
+        <!-- Player-Only Dashboard Cards -->
+        <AuthorizeView Roles="Player">
+            <Authorized>
+                <div class="row g-4 mt-1">
 
-            <p class="text-secondary small mb-4">
-                Navigate directly to a section of your club.
-            </p>
+                    <!-- My Team Matches -->
+                    <div class="col-12 col-md-6">
+                        <a href="/my-team-matches"
+                           class="dashboard-stat-link"
+                           aria-label="View my team matches">
 
-            <div class="row g-3">
+                            <div class="dashboard-stat-card h-100">
+                                <div class="d-flex justify-content-between align-items-start">
+                                    <div>
+                                        <p class="dashboard-stat-label mb-2">
+                                            My Team Matches
+                                        </p>
 
-                <div class="col-12 col-md-4">
-                    <a href="/teams" class="dashboard-quick-link">
-                        <i class="bi bi-shield me-3"></i>
-                        <span>Teams</span>
-                        <i class="bi bi-chevron-right ms-auto"></i>
-                    </a>
+                                        <h2 class="dashboard-stat-number mb-0">
+                                            @(myTeamMatchesCount?.ToString() ?? "—")
+                                        </h2>
+                                    </div>
+
+                                    <div class="dashboard-stat-icon matches-icon">
+                                        <i class="bi bi-calendar-event-fill"></i>
+                                    </div>
+                                </div>
+
+                                <div class="dashboard-stat-footer">
+                                    <span>View your team's matches</span>
+                                    <i class="bi bi-arrow-up-right"></i>
+                                </div>
+                            </div>
+                        </a>
+                    </div>
+
+                    <!-- My Team -->
+                    <div class="col-12 col-md-6">
+                        <a href="/my-team"
+                           class="dashboard-stat-link"
+                           aria-label="View my team">
+
+                            <div class="dashboard-stat-card h-100">
+                                <div class="d-flex justify-content-between align-items-start">
+                                    <div>
+                                        <p class="dashboard-stat-label mb-2">
+                                            My Team
+                                        </p>
+
+                                        <h2 class="dashboard-stat-number mb-0">
+                                            @(myTeamName ?? "View Team")
+                                        </h2>
+                                    </div>
+
+                                    <div class="dashboard-stat-icon teams-icon">
+                                        <i class="bi bi-shield-fill"></i>
+                                    </div>
+                                </div>
+
+                                <div class="dashboard-stat-footer">
+                                    <span>View your team details</span>
+                                    <i class="bi bi-arrow-up-right"></i>
+                                </div>
+                            </div>
+                        </a>
+                    </div>
+
                 </div>
+            </Authorized>
+        </AuthorizeView>
 
-                <div class="col-12 col-md-4">
-                    <a href="/players" class="dashboard-quick-link">
-                        <i class="bi bi-people me-3"></i>
-                        <span>Players</span>
-                        <i class="bi bi-chevron-right ms-auto"></i>
-                    </a>
+        <!-- Quick Access for Admin and Coach -->
+        <AuthorizeView Roles="Admin,Coach">
+            <Authorized>
+                <div class="dashboard-section mt-5">
+                    <h5 class="text-white fw-bold mb-1">Quick Access</h5>
+
+                    <p class="text-secondary small mb-4">
+                        Navigate directly to a section of your club.
+                    </p>
+
+                    <div class="row g-3">
+
+                        <div class="col-12 col-md-4">
+                            <a href="/teams" class="dashboard-quick-link">
+                                <i class="bi bi-shield me-3"></i>
+                                <span>Teams</span>
+                                <i class="bi bi-chevron-right ms-auto"></i>
+                            </a>
+                        </div>
+
+                        <div class="col-12 col-md-4">
+                            <a href="/players" class="dashboard-quick-link">
+                                <i class="bi bi-people me-3"></i>
+                                <span>Players</span>
+                                <i class="bi bi-chevron-right ms-auto"></i>
+                            </a>
+                        </div>
+
+                        <div class="col-12 col-md-4">
+                            <a href="/matches" class="dashboard-quick-link">
+                                <i class="bi bi-calendar-event me-3"></i>
+                                <span>Matches</span>
+                                <i class="bi bi-chevron-right ms-auto"></i>
+                            </a>
+                        </div>
+
+                    </div>
                 </div>
+            </Authorized>
+        </AuthorizeView>
 
-                <div class="col-12 col-md-4">
-                    <a href="/matches" class="dashboard-quick-link">
-                        <i class="bi bi-calendar-event me-3"></i>
-                        <span>Matches</span>
-                        <i class="bi bi-chevron-right ms-auto"></i>
-                    </a>
+        <!-- Quick Access for Players -->
+        <AuthorizeView Roles="Player">
+            <Authorized>
+                <div class="dashboard-section mt-5">
+                    <h5 class="text-white fw-bold mb-1">Quick Access</h5>
+
+                    <p class="text-secondary small mb-4">
+                        Navigate directly to your team information.
+                    </p>
+
+                    <div class="row g-3">
+
+                        <div class="col-12 col-md-6">
+                            <a href="/my-team" class="dashboard-quick-link">
+                                <i class="bi bi-shield me-3"></i>
+                                <span>My Team</span>
+                                <i class="bi bi-chevron-right ms-auto"></i>
+                            </a>
+                        </div>
+
+                        <div class="col-12 col-md-6">
+                            <a href="/my-team-matches" class="dashboard-quick-link">
+                                <i class="bi bi-calendar-event me-3"></i>
+                                <span>My Team Matches</span>
+                                <i class="bi bi-chevron-right ms-auto"></i>
+                            </a>
+                        </div>
+
+                    </div>
                 </div>
+            </Authorized>
+        </AuthorizeView>
 
-            </div>
-        </div>
+        <!-- Quick Access for logged-out users -->
+        <AuthorizeView>
+            <NotAuthorized>
+                <div class="dashboard-section mt-5">
+                    <h5 class="text-white fw-bold mb-1">Quick Access</h5>
+
+                    <p class="text-secondary small mb-4">
+                        Navigate directly to a section of your club.
+                    </p>
+
+                    <div class="row g-3">
+
+                        <div class="col-12 col-md-4">
+                            <a href="/teams" class="dashboard-quick-link">
+                                <i class="bi bi-shield me-3"></i>
+                                <span>Teams</span>
+                                <i class="bi bi-chevron-right ms-auto"></i>
+                            </a>
+                        </div>
+
+                        <div class="col-12 col-md-4">
+                            <a href="/players" class="dashboard-quick-link">
+                                <i class="bi bi-people me-3"></i>
+                                <span>Players</span>
+                                <i class="bi bi-chevron-right ms-auto"></i>
+                            </a>
+                        </div>
+
+                        <div class="col-12 col-md-4">
+                            <a href="/matches" class="dashboard-quick-link">
+                                <i class="bi bi-calendar-event me-3"></i>
+                                <span>Matches</span>
+                                <i class="bi bi-chevron-right ms-auto"></i>
+                            </a>
+                        </div>
+
+                    </div>
+                </div>
+            </NotAuthorized>
+        </AuthorizeView>
     }
-
 </div>
 
 @code {
@@ -190,20 +375,101 @@
     private bool isLoading = true;
     private string? errorMessage;
 
+    private int? myTeamMatchesCount;
+    private string? myTeamName;
+
     protected override async Task OnInitializedAsync()
     {
         try
         {
             stats = await http.GetFromJsonAsync<DashboardStatsDto>(
                 "https://localhost:44374/api/Dashboard/stats") ?? new();
+
+            await LoadPlayerDashboardAsync();
         }
         catch (HttpRequestException)
         {
-            errorMessage = "Unable to load System stats. Please try again.";
+            errorMessage = "Unable to load system stats. Please try again.";
         }
         finally
         {
             isLoading = false;
+        }
+    }
+
+    private async Task LoadPlayerDashboardAsync()
+    {
+        var authState = await AuthStateProvider.GetAuthenticationStateAsync();
+        var user = authState.User;
+
+        if (!user.IsInRole("Player"))
+            return;
+
+        var token = user.FindFirst("access_token")?.Value;
+
+        if (string.IsNullOrWhiteSpace(token))
+            return;
+
+        try
+        {
+            // Get the player's team.
+            using var teamRequest = new HttpRequestMessage(
+                HttpMethod.Get,
+                "https://localhost:44374/api/Teams/my-team");
+
+            teamRequest.Headers.Authorization =
+                new AuthenticationHeaderValue("Bearer", token);
+
+            using var teamResponse = await http.SendAsync(teamRequest);
+
+            if (teamResponse.StatusCode == HttpStatusCode.NotFound)
+            {
+                myTeamName = "No Team Yet";
+                myTeamMatchesCount = 0;
+                return;
+            }
+
+            if (teamResponse.IsSuccessStatusCode)
+            {
+                var team = await teamResponse.Content
+                    .ReadFromJsonAsync<TeamsDto>();
+
+                myTeamName = team?.TeamName;
+            }
+            else
+            {
+                myTeamName = "Unavailable";
+            }
+
+            // Get total matches from the paginated response.
+            using var matchesRequest = new HttpRequestMessage(
+                HttpMethod.Get,
+                "https://localhost:44374/api/Matches/my-matches?pageNumber=1&pageSize=5");
+
+            matchesRequest.Headers.Authorization =
+                new AuthenticationHeaderValue("Bearer", token);
+
+            using var matchesResponse = await http.SendAsync(matchesRequest);
+
+            if (matchesResponse.IsSuccessStatusCode)
+            {
+                using var document = await JsonDocument.ParseAsync(
+                    await matchesResponse.Content.ReadAsStreamAsync());
+
+                if (document.RootElement.TryGetProperty(
+                    "totalCount", out var totalCount))
+                {
+                    myTeamMatchesCount = totalCount.GetInt32();
+                }
+            }
+        }
+        catch (HttpRequestException)
+        {
+            myTeamName ??= "Unavailable";
+        }
+        catch (JsonException)
+        {
+            myTeamName ??= "Unavailable";
         }
     }
 }

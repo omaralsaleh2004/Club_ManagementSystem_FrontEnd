@@ -7,6 +7,7 @@
 @inject NavigationManager navigation
 @inject AuthenticationStateProvider AuthStateProvider
 @inject IJSRuntime JS
+@inject NavigationManager navigation
 
 <PageTitle>Teams | Club Management</PageTitle>
 
@@ -666,7 +667,7 @@
                 await JS.InvokeVoidAsync(
                     "alert",
                     string.IsNullOrWhiteSpace(message)
-                        ? "Left Team successfully."
+                        ? "Joined Team successfully."
                         : message);
 
                 await LoadTeams();
@@ -681,8 +682,10 @@
                 await JS.InvokeVoidAsync(
                     "alert",
                     string.IsNullOrWhiteSpace(message)
-                        ? "Unable to Leave this team."
+                        ? "Unable to Join this team."
                         : message);
+                navigation.NavigateTo("/my-profile");
+
             }
         }
         catch (HttpRequestException)

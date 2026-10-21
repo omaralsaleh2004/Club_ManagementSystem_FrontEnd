@@ -43,21 +43,53 @@
                     <i class="bi bi-grid-1x2-fill"></i>
                     <span>Dashboard</span>
                 </button>
+                <AuthorizeView Roles="Player">
+                    <Authorized>
+                <button type="button"
+                        class="sidebar-nav-button @(IsActive("/my-team") ? "active" : "")"
+                        @onclick='() => NavigateTo("/my-team")'>
+                    <i class="bi bi-shield-fill"></i>
+                    <span>My Team</span>
+                </button>
+                </Authorized>
+                </AuthorizeView>
 
+                <AuthorizeView Roles="Player">
+                    <Authorized>
+                <button type="button"
+                        class="sidebar-nav-button @(IsActive("/my-team-matches") ? "active" : "")"
+                        @onclick='() => NavigateTo("/my-team-matches")'>
+                    <i class="bi bi-shield-fill"></i>
+                    <span>My Team Matches</span>
+                </button>
+                </Authorized>
+                </AuthorizeView>
                 <button type="button"
                         class="sidebar-nav-button @(IsActive("/teams") ? "active" : "")"
                         @onclick='() => NavigateTo("/teams")'>
                     <i class="bi bi-shield-fill"></i>
                     <span>Teams</span>
                 </button>
-
+                <AuthorizeView  Context ="auth">
+                    <Authorized>
+                        @if(!auth.User.IsInRole("Player")){
                 <button type="button"
                         class="sidebar-nav-button @(IsActive("/matches") ? "active" : "")"
                         @onclick='() => NavigateTo("/matches")'>
                     <i class="bi bi-calendar-event-fill"></i>
                     <span>Matches</span>
                 </button>
-
+                        }
+                </Authorized>
+                  <NotAuthorized>
+                     <button type="button"
+                class="sidebar-nav-button @(IsActive("/matches") ? "active" : "")"
+                @onclick='() => NavigateTo("/matches")'>
+                 <i class="bi bi-calendar-event-fill"></i>
+                 <span>Matches</span>
+                 </button>
+             </NotAuthorized>
+                </AuthorizeView >
                 <button type="button"
                         class="sidebar-nav-button @(IsActive("/players") ? "active" : "")"
                         @onclick='() => NavigateTo("/players")'>

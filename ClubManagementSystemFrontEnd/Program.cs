@@ -102,45 +102,6 @@ app.MapPost("/auth/login", async (
 })
 .AllowAnonymous();
 
-// REGISTER
-app.MapPost("/auth/register", async (
-    HttpRequest request,
-    IHttpClientFactory factory,
-    HttpContext context) =>
-{
-    var form = await request.ReadFormAsync();
-
-    var register = new RegisterDto
-    {
-        UserName = form["UserName"].ToString(),
-        Email = form["Email"].ToString(),
-        Password = form["Password"].ToString()
-    };
-
-    var client = factory.CreateClient();
-
-    var response = await client.PostAsJsonAsync(
-        "https://localhost:44374/api/Auth/register",
-        register);
-
-    if (!response.IsSuccessStatusCode)
-        return Results.Redirect("/register?error=1");
-
-    var result = await response.Content
-        .ReadFromJsonAsync<AuthResponseDto>();
-
-    if (result == null ||
-        string.IsNullOrWhiteSpace(result.Token))
-    {
-        return Results.Redirect("/register?error=1");
-    }
-
-    await SignInUser(context, result);
-
-    return Results.Redirect("/");
-})
-.AllowAnonymous();
-
 // LOGOUT
 app.MapPost("/auth/logout", async (HttpContext context) =>
 {
